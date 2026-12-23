@@ -3775,6 +3775,29 @@ function cambiarPeriodico(url, botonClickeado) {
       </div>
     </div>
     <div id="m-extra-container" class="m-extra-container" style="display:none;"></div>
+    <div id="m-ios-extras" class="m-android-extras" style="display:none;">
+      <div class="kf-and-bar">
+        <span class="kf-and-views" id="kf-and-views" title="Visitas"><i class="fa-solid fa-eye"></i> <b id="kf-and-views-num">0</b> visitas</span>
+        <div class="kf-and-bar-actions">
+          <button type="button" class="kf-and-pill ios-share" id="kf-ios-share-native" title="Compartir" style="display:none;"><i class="fa-solid fa-arrow-up-from-bracket"></i></button>
+          <button type="button" class="kf-and-pill" id="kf-and-share-fb" title="Compartir en Facebook"><i class="fa-brands fa-facebook-f"></i></button>
+          <button type="button" class="kf-and-pill tg" id="kf-and-share-tg" title="Compartir en Telegram"><i class="fa-brands fa-telegram"></i></button>
+          <button type="button" class="kf-and-pill wa" id="kf-and-share-wa" title="Compartir en WhatsApp"><i class="fa-brands fa-whatsapp"></i></button>
+          <button type="button" class="kf-and-pill" id="kf-and-share-copy" title="Copiar enlace"><i class="fa-solid fa-link"></i></button>
+          <button type="button" class="kf-and-pill report" id="kf-and-btn-reportar"><i class="fa-solid fa-triangle-exclamation"></i> Reportar</button>
+        </div>
+      </div>
+      <div class="kf-and-comments" id="kf-and-comments-box">
+        <div class="kf-and-comments-head"><i class="fa-solid fa-comments"></i> Comentarios <span id="kf-and-comments-count">0</span></div>
+        <div id="kf-and-comments-list"></div>
+        <div id="kf-and-comments-login" style="display:none;">Inicia sesión para dejar un comentario.</div>
+        <form id="kf-and-comments-form" style="display:none;">
+          <img id="kf-and-my-avatar" src="" alt="">
+          <input type="text" id="kf-and-comment-input" maxlength="1000" placeholder="Escribe un comentario..." autocomplete="off">
+          <button type="submit" aria-label="Enviar comentario"><i class="fa-solid fa-paper-plane"></i></button>
+        </form>
+      </div>
+    </div>
   </div>
 </div>
 <div class="player-screen" id="player-screen" hidden>
@@ -4320,6 +4343,7 @@ function open(it){
     }
   }
 
+  if(typeof window.kfAbrirExtrasModalIos === 'function') window.kfAbrirExtrasModalIos(it);
   document.getElementById('modal').classList.add('open');
 }
 
@@ -4409,11 +4433,13 @@ closeButton?.addEventListener('click', event => {
   event.preventDefault();
   event.stopPropagation();
   modalElement?.classList.remove('open');
+  if(typeof window.kfCerrarExtrasModalIos === 'function') window.kfCerrarExtrasModalIos();
 });
 
 modalElement?.addEventListener('click', event => {
   if(event.target === modalElement){
     modalElement.classList.remove('open');
+    if(typeof window.kfCerrarExtrasModalIos === 'function') window.kfCerrarExtrasModalIos();
   }
 });
 
@@ -5528,10 +5554,20 @@ window.kfRenderPanelPerfil = function(){
     head.appendChild(av); head.appendChild(info);
     cont.appendChild(head);
   }
+  var esVipPanel = (rango === 'VIP' || rango === 'ADMIN');
   var idBox=document.createElement('div');
   idBox.className='kf-panel-id';
-  idBox.innerHTML='<small>MI ID</small><div class="val"></div>';
+  idBox.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;"><small>MI ID</small><button type="button" id="kf-btn-copiar-id-panel" class="kf-btn-copiar-id">Copiar</button></div><div class="val"></div>';
   idBox.querySelector('.val').textContent=uid;
+  var btnCopiar = idBox.querySelector('#kf-btn-copiar-id-panel');
+  if(btnCopiar){
+    btnCopiar.addEventListener('click', function(ev){
+      ev.stopPropagation();
+      if(typeof window.kfCopiarTextoSeguro === 'function'){
+        window.kfCopiarTextoSeguro(uid, 'ID copiado al portapapeles');
+      }
+    });
+  }
   cont.appendChild(idBox);
   function opt(html,extra,onClick){
     var b=document.createElement('button');
@@ -5542,10 +5578,16 @@ window.kfRenderPanelPerfil = function(){
     cont.appendChild(b);
     return b;
   }
+  if(esVipPanel){
+    opt('<span style="display:inline-flex;align-items:center;gap:8px;font-weight:800;"><img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiokbZ0UjhPycPQ0UCC0ybHQF2y_yXwPp_4yd6LFbW6SOVZmgTRO2Gsr21Unk4TT2O96HdGyLyJEpoJ8_TA-pOvSyeRwzKrp2p1aQNKxBQOvKNOTS2R4TJMIPi-6gua1nZzJJX_kLozAK0kSg9K2F2gBOu5iPqkQG2_Cgdvwlb4JnUxO553jd4pQju0QEE/w198-h200/certificado.png" style="width:26px;height:26px;object-fit:contain;" alt="">ERES VIP</span><span>\u2B50</span>','kf-opt-vip-activo',function(){});
+  } else {
+    opt('<span style="font-weight:800;">COMPRAR VIP</span><i class="fa-solid fa-crown" style="color:#ffd700;"></i>','kf-opt-vip-comprar',function(){ window.open('https://t.me/+pAJrt81F70liZTcx','_blank'); });
+  }
   opt('<span>Rango</span><strong style="color:'+colorRango+'">'+rango+'</strong>','',function(){});
   opt('<span>Configurar PIN +18</span><span>\uD83D\uDD12</span>','',function(){ if(typeof gestionarPinParental==='function')gestionarPinParental(); });
   opt('<span>Cambiar Perfil</span><span>\uD83D\uDC65</span>','',function(){ if(typeof abrirSelector==='function')abrirSelector(); });
   opt('<span>Cont\u00E1ctanos</span><span style="display:inline-flex;align-items:center;gap:8px;font-size:18px"><i class="fa-brands fa-whatsapp" style="color:#25d366"></i><i class="fa-brands fa-telegram" style="color:#29a9eb"></i></span>','contacto',function(){ if(typeof window.abrirModalContactoKf==='function')window.abrirModalContactoKf(); });
+  opt('<span style="font-weight:700;">SOPORTE APP</span><i class="fa-brands fa-telegram" style="color:#001d3d;font-size:17px;"></i>','kf-opt-soporte-app',function(){ window.open('https://t.me/+pAJrt81F70liZTcx','_blank'); });
   opt('<span>Cerrar Sesi\u00F3n</span><span>\u21AA</span>','salir',function(){ if(typeof cerrarSesionKike==='function')cerrarSesionKike(); });
 };
 
@@ -5612,6 +5654,7 @@ window.actualizarBotonVip = function(rango){
   }
 
   if(window.kfRenderPanelPerfil) window.kfRenderPanelPerfil();
+  if(typeof window.kfActualizarBtnPromoIos === "function") window.kfActualizarBtnPromoIos();
 };
 /* ====== KIKEFLIX - SISTEMA DE NOTIFICACIONES EN TIEMPO REAL ====== */
 var KEY_NOTIF_TV_LEIDAS = 'kf_notif_tv_leidas';
@@ -5950,7 +5993,15 @@ function rpE1npL4QURHMPfKjt3wfbJzW6LwmWVCT6(){
 }
 window.rpE1npL4QURHMPfKjt3wfbJzW6LwmWVCT6 = rpE1npL4QURHMPfKjt3wfbJzW6LwmWVCT6;
 
+function kfEsNotifDeChat(obj){
+  if(!obj || typeof obj !== 'object') return false;
+  var t = String(obj.tipo || obj.type || (obj.data && (obj.data.tipo || obj.data.type)) || '').toLowerCase();
+  return t === 'chat' || t === 'chat_privado' || t === 'mensaje_chat' || !!obj.chatId || obj.esChat === true || obj.esChat === 'true' ||
+    !!(obj.data && (obj.data.chatId || obj.data.esChat === true || obj.data.esChat === 'true'));
+}
+
 function normalizarNotifTV(rawItem, fallbackId, defaultTitulo, defaultTipo){
+  if(kfEsNotifDeChat(rawItem)) return null;
   if(!rawItem || typeof rawItem !== 'object') return null;
   var titulo = rawItem.titulo || rawItem.title || rawItem.asunto || defaultTitulo || 'Aviso KikeFlix';
   var mensaje = rawItem.mensaje || rawItem.body || rawItem.texto || rawItem.cuerpo || rawItem.contenido || rawItem.descripcion || rawItem.msg || '';
@@ -6024,7 +6075,11 @@ function iniciarEscuchadorNotificacionesTV(){
 
   var userNotifRef = null;
   var userNotifCb = null;
+  var userNotifLegacyRef = null;
+  var userNotifLegacyCb = null;
   var userNotifUid = '';
+  window.__kfNotifPersonalesA = window.__kfNotifPersonalesA || [];
+  window.__kfNotifPersonalesB = window.__kfNotifPersonalesB || [];
 
   db.ref('avisos_buzon').limitToLast(40).on('value', function(snapshot){
     var raw = snapshot.val();
@@ -6061,11 +6116,19 @@ function iniciarEscuchadorNotificacionesTV(){
       userNotifRef = null;
       userNotifCb = null;
     }
+    if(userNotifLegacyRef && userNotifLegacyCb){
+      try { userNotifLegacyRef.off('value', userNotifLegacyCb); } catch(e){}
+      userNotifLegacyRef = null;
+      userNotifLegacyCb = null;
+    }
 
     if(!user){
       userNotifUid = '';
+      window.__kfNotifPersonalesA = [];
+      window.__kfNotifPersonalesB = [];
       window.__kfNotifPersonales = [];
       window.__kfNotifPrimeraCargaPersonal = false;
+      window.__kfNotifPrimeraCargaLegacy = false;
       combinarYRefrescarNotificacionesTV([]);
       return;
     }
@@ -6073,38 +6136,68 @@ function iniciarEscuchadorNotificacionesTV(){
     if(userNotifUid !== user.uid){
       userNotifUid = user.uid;
       window.__kfNotifPrimeraCargaPersonal = false;
+      window.__kfNotifPrimeraCargaLegacy = false;
     }
 
-    userNotifRef = db.ref('usuarios/' + user.uid + '/notificaciones').limitToLast(20);
-    userNotifCb = function(snapshot){
+    function parsePersonalSnap(snapshot, prefix){
       var rawUser = snapshot.val();
       var userList = [];
-
       if(Array.isArray(rawUser)){
         rawUser.forEach(function(it, idx){
-          var n = normalizarNotifTV(it, 'u_' + idx, 'Aviso Personal', 'personal');
+          var n = normalizarNotifTV(it, prefix + idx, 'Aviso Personal', 'personal');
           if(n) userList.push(n);
         });
       } else if(rawUser && typeof rawUser === 'object'){
         Object.keys(rawUser).forEach(function(k){
-          var n = normalizarNotifTV(rawUser[k], 'u_' + k, 'Aviso Personal', 'personal');
+          var n = normalizarNotifTV(rawUser[k], prefix + k, 'Aviso Personal', 'personal');
           if(n) userList.push(n);
         });
       }
-
       userList.sort(function(a, b){ return Number(b.fecha || 0) - Number(a.fecha || 0); });
+      return userList;
+    }
 
-      var nuevasPersonales = [];
+    function mergePersonales(nuevas){
+      var mapa = {};
+      var res = [];
+      (window.__kfNotifPersonalesA || []).concat(window.__kfNotifPersonalesB || []).concat(window.__kfNotifPushExtra || []).forEach(function(n){
+        if(!n || !n.id) return;
+        var k = String(n.id);
+        if(!mapa[k]){ mapa[k] = true; res.push(n); }
+      });
+      res.sort(function(a, b){ return Number(b.fecha || 0) - Number(a.fecha || 0); });
+      window.__kfNotifPersonales = res;
+      combinarYRefrescarNotificacionesTV(nuevas || []);
+    }
+    window.__kfMergeNotifPersonales = mergePersonales;
+
+    userNotifRef = db.ref('usuarios/' + user.uid + '/notificaciones').limitToLast(25);
+    userNotifCb = function(snapshot){
+      var userList = parsePersonalSnap(snapshot, 'u_');
+      var nuevas = [];
       if(window.__kfNotifPrimeraCargaPersonal){
-        var prevUserIds = window.__kfNotifPersonales.map(function(n){ return String(n.id); });
-        nuevasPersonales = userList.filter(function(n){ return prevUserIds.indexOf(String(n.id)) === -1; });
+        var prevIds = (window.__kfNotifPersonalesA || []).map(function(n){ return String(n.id); });
+        nuevas = userList.filter(function(n){ return prevIds.indexOf(String(n.id)) === -1; });
       }
       window.__kfNotifPrimeraCargaPersonal = true;
-      window.__kfNotifPersonales = userList;
-
-      combinarYRefrescarNotificacionesTV(nuevasPersonales);
+      window.__kfNotifPersonalesA = userList;
+      mergePersonales(nuevas);
     };
     userNotifRef.on('value', userNotifCb);
+
+    userNotifLegacyRef = db.ref('notificaciones_usuarios/' + user.uid).limitToLast(25);
+    userNotifLegacyCb = function(snapshot){
+      var userList = parsePersonalSnap(snapshot, 'nu_');
+      var nuevas = [];
+      if(window.__kfNotifPrimeraCargaLegacy){
+        var prevIds = (window.__kfNotifPersonalesB || []).map(function(n){ return String(n.id); });
+        nuevas = userList.filter(function(n){ return prevIds.indexOf(String(n.id)) === -1; });
+      }
+      window.__kfNotifPrimeraCargaLegacy = true;
+      window.__kfNotifPersonalesB = userList;
+      mergePersonales(nuevas);
+    };
+    userNotifLegacyRef.on('value', userNotifLegacyCb);
   });
 }
 
@@ -9640,13 +9733,18 @@ if(document.readyState==='complete'||document.readyState==='interactive'){
 <!-- ===== MENU DESPLEGABLE ===== -->
 <div id="menu-desplegable">
   <div style="padding:15px;border-bottom:1px solid #444;background:#001d3d">
-    <small style="color:#aaa;font-size:11px">MI ID:</small>
-    <div style="color:#00e5ff;font-size:12px;font-family:monospace" id="display-id"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <small style="color:#aaa;font-size:11px">MI ID:</small>
+      <button type="button" class="kf-btn-copiar-id" onclick="window.kfCopiarTextoSeguro && window.kfCopiarTextoSeguro((document.getElementById('display-id')||{}).innerText||'','ID copiado al portapapeles')">Copiar</button>
+    </div>
+    <div style="color:#00e5ff;font-size:12px;font-family:monospace;word-break:break-all;margin-top:4px;" id="display-id"></div>
   </div>
+  <div class="opcion-menu" id="btn-status-vip-legacy" style="background:linear-gradient(90deg,#bc13fe,#ff00ff);font-weight:bold;color:#fff;justify-content:center;" onclick="window.open('https://t.me/+pAJrt81F70liZTcx','_blank')">COMPRAR VIP</div>
   <div class="opcion-menu"><span>Rango:</span><strong id="display-rango" style="color:#ffc107">User</strong></div>
   <div class="opcion-menu" onclick="gestionarPinParental()">Configurar PIN +18</div>
   <div class="opcion-menu" onclick="abrirSelector()">Cambiar Perfil</div>
   <div class="opcion-menu" onclick="abrirModalContactoKf()">Contáctanos</div>
+  <div class="opcion-menu" style="background:#00e5ff;color:#001d3d;font-weight:bold;justify-content:center;margin:8px 12px;border-radius:20px;border:0;" onclick="window.open('https://t.me/+pAJrt81F70liZTcx','_blank')">SOPORTE APP</div>
   <div class="opcion-menu" style="color:#ff4d4d" onclick="cerrarSesionKike()">Cerrar Sesion</div>
 </div>
 
@@ -10485,7 +10583,7 @@ body.tv-music-fs-on #seccion-2 .tv-music-stage {
   .btn-enviar-circular { background: #bc13fe; color: white; border: none; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; -webkit-tap-highlight-color: transparent; }
   #notif-global, #notif-privado { background: #ff073a; color: white; font-size: 10px; font-weight: bold; min-width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; position: absolute; top: -5px; right: -2px; border: 1.5px solid white; box-shadow: 0 0 5px rgba(255, 7, 58, 0.5); z-index: 100; }
 </style>
-<audio id="sonido-notif" preload="none" src="https://assets.mixkit.co/active_storage/sfx/2358/2358-preview.mp3"></audio>
+<audio id="sonido-notif" preload="auto" playsinline src="https://assets.mixkit.co/active_storage/sfx/2358/2358-preview.mp3"></audio>
 
 <div id="modalVIP" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 1000001; justify-content: center; align-items: center;">
   <div style="background: #001d3d; padding: 20px; border-radius: 15px; text-align: center; max-width: 260px; border: 2px solid #ffd700; color: white;">
@@ -11106,6 +11204,38 @@ if (inputChatEl) {
 }
 
 let ultimoCountP = 0;
+let sonidoDesbloqueado = false;
+function desbloquearSonidoNotif() {
+  if (sonidoDesbloqueado || !sonido) return;
+  try {
+    sonido.muted = true;
+    var p = sonido.play();
+    if (p && typeof p.then === "function") {
+      p.then(function() {
+        sonido.pause();
+        sonido.currentTime = 0;
+        sonido.muted = false;
+        sonidoDesbloqueado = true;
+      }).catch(function() {
+        sonido.muted = false;
+      });
+    }
+  } catch (e) {
+    try { sonido.muted = false; } catch (err) {}
+  }
+}
+document.addEventListener("touchstart", desbloquearSonidoNotif, { passive: true, once: true });
+document.addEventListener("click", desbloquearSonidoNotif, { once: true });
+
+function reproducirBeepChat() {
+  if (!sonido) return;
+  try {
+    sonido.muted = false;
+    sonido.currentTime = 0;
+    sonido.play().catch(function() {});
+  } catch (e) {}
+}
+
 function actualizarNotificaciones() {
   const bG = document.getElementById("notif-global");
   const bP = document.getElementById("notif-privado");
@@ -11116,8 +11246,8 @@ function actualizarNotificaciones() {
     if (countP > 0 && kfEsDueno()) {
       bT.innerText = countP;
       bT.style.display = "flex";
-      if (countP > ultimoCountP && sonido) {
-        try { sonido.currentTime = 0; sonido.play().catch(function() {}); } catch (e) {}
+      if (countP > ultimoCountP) {
+        reproducirBeepChat();
       }
       if (!chatAbierto && bChat) bChat.classList.add("notificar-vibrar");
     } else {
@@ -11356,4 +11486,683 @@ setInterval(function() {
   }
 }, 1000);
 </script>
+
+<!-- ============================================================ -->
+<!-- === KIKEFLIX iOS: ESTILOS Y MÓDULOS DE PARIDAD WEB       === -->
+<!-- ============================================================ -->
+<style id="kf-ios-extras-style">
+/* Menú perfil botones nuevos */
+.kf-btn-copiar-id{background:rgba(0,229,255,.16);color:#00e5ff;border:1px solid rgba(0,229,255,.45);border-radius:6px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer;line-height:1.2}
+.kf-btn-copiar-id:active{background:#00e5ff;color:#00101c}
+.kf-panel-opt.kf-opt-vip-comprar{background:linear-gradient(90deg,#bc13fe,#ff00ff)!important;color:#fff!important;border-color:#ff66ff!important}
+.kf-panel-opt.kf-opt-vip-activo{background:linear-gradient(90deg,#ffd700,#ffa500)!important;color:#000!important;border-color:#b8860b!important}
+.kf-panel-opt.kf-opt-soporte-app{background:#00e5ff!important;color:#001d3d!important;border-color:#00e5ff!important}
+
+/* Extras dentro del modal de película/serie */
+.m-android-extras{margin-top:14px;padding-top:12px;border-top:1px solid #143555}
+.kf-and-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.kf-and-views{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#aebbd0;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);padding:6px 11px;border-radius:999px}
+.kf-and-views i{color:#00e5ff}
+.kf-and-views b{color:#fff}
+.kf-and-bar-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.kf-and-pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:34px;height:34px;padding:0 10px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#fff;font-size:13px;font-weight:700;cursor:pointer}
+.kf-and-pill:active{transform:scale(.95)}
+.kf-and-pill.tg{background:rgba(0,136,204,.22);border-color:rgba(0,136,204,.55);color:#66d2ff}
+.kf-and-pill.wa{background:rgba(37,211,102,.2);border-color:rgba(37,211,102,.55);color:#5ff59b}
+.kf-and-pill.ios-share{background:rgba(0,229,255,.16);border-color:rgba(0,229,255,.45);color:#6deaff}
+.kf-and-pill.report{background:rgba(255,193,7,.14);border-color:rgba(255,193,7,.45);color:#ffd54f;font-size:12px}
+
+.kf-and-comments{background:#031122;border:1px solid rgba(0,229,255,.22);border-radius:12px;padding:12px}
+.kf-and-comments-head{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:800;color:#00e5ff;padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid rgba(0,229,255,.16)}
+.kf-and-comments-head span{background:#bc13fe;color:#fff;border-radius:999px;font-size:11px;min-width:22px;height:20px;display:inline-flex;align-items:center;justify-content:center;padding:0 7px}
+#kf-and-comments-list{max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px;padding-right:2px}
+.kf-and-cmt-empty{text-align:center;color:#7e93ab;font-size:12.5px;padding:14px 4px;font-style:italic}
+.kf-and-cmt{display:flex;gap:9px;padding:8px;border-radius:10px;background:rgba(255,255,255,.04)}
+.kf-and-cmt.mio{background:rgba(188,19,254,.1);border-left:3px solid #bc13fe}
+.kf-and-cmt img{width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1px solid rgba(0,229,255,.35)}
+.kf-and-cmt-body{flex:1;min-width:0}
+.kf-and-cmt-meta{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#ffc300;margin-bottom:3px;flex-wrap:wrap}
+.kf-and-cmt-time{margin-left:auto;font-size:10px;color:#8899ad;font-weight:400}
+.kf-and-cmt-text{font-size:13px;color:#e6eef8;line-height:1.4;word-break:break-word}
+#kf-and-comments-login{text-align:center;color:#8899ad;font-size:12.5px;padding:8px}
+#kf-and-comments-form{display:flex;align-items:center;gap:8px;padding-top:8px;border-top:1px solid rgba(0,229,255,.14)}
+#kf-and-my-avatar{width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1.5px solid #00e5ff}
+#kf-and-comment-input{flex:1;min-width:0;height:38px;border-radius:999px;border:1px solid rgba(0,229,255,.35);background:#000814;color:#fff;padding:0 14px;font-size:16px;outline:none}
+#kf-and-comment-input:focus{border-color:#00e5ff}
+#kf-and-comments-form button{width:38px;height:38px;border-radius:50%;border:0;background:#bc13fe;color:#fff;font-size:15px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+
+/* Botón único permitido en Home (SOLO NO-VIP): Publicidad / Promociones */
+@keyframes kfPromoPulse{0%,100%{box-shadow:0 0 12px rgba(147,51,234,.65),0 0 22px rgba(255,215,0,.35)}50%{box-shadow:0 0 22px rgba(168,85,247,.95),0 0 38px rgba(255,215,0,.65)}}
+#kf-promo-btn{position:fixed;left:14px;bottom:max(18px,env(safe-area-inset-bottom));z-index:999990;display:none;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;border:1.5px solid #ffd700;background:linear-gradient(135deg,#6d28d9 0%,#9333ea 55%,#4c1d95 100%);color:#ffd700;font-size:11px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;cursor:pointer;animation:kfPromoPulse 2.4s infinite ease-in-out}
+#kf-promo-btn .kf-promo-dot{width:7px;height:7px;border-radius:50%;background:#ffd700;flex-shrink:0}
+#kf-promo-menu{position:fixed;left:14px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 48px);z-index:999991;display:none;flex-direction:column;gap:6px;width:210px;padding:8px;border-radius:14px;background:#0a0f24;border:1.5px solid #ffd700;box-shadow:0 12px 32px rgba(0,0,0,.78)}
+#kf-promo-menu.open{display:flex}
+.kf-promo-opt{display:flex;align-items:center;gap:10px;padding:10px 11px;border:0;border-radius:10px;background:rgba(255,255,255,.04);color:#fff;text-align:left;cursor:pointer;width:100%}
+.kf-promo-opt:active{background:rgba(147,51,234,.25)}
+.kf-promo-opt b{display:block;font-size:12px;color:#ffd700}
+.kf-promo-opt small{display:block;font-size:10px;color:#a8b3c2}
+
+/* Modales iOS (Publicidad, Brevo, Reportar, Aviso Legal) */
+.kf-and-overlay{position:fixed;inset:0;z-index:2147483645;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,8,20,.88);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.kf-and-overlay.open{display:flex}
+.kf-and-card{width:min(440px,95vw);max-height:88vh;overflow-y:auto;background:linear-gradient(155deg,#071a33 0%,#030b18 100%);border:1.5px solid #00e5ff;border-radius:16px;padding:20px 18px;color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.78);position:relative}
+.kf-and-card.gold{border-color:#ffd700;width:min(760px,95vw);padding:0;overflow:hidden;display:flex;flex-direction:column}
+.kf-and-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;background:#0b122c;border-bottom:1px solid rgba(255,215,0,.35)}
+.kf-and-badge{display:inline-block;font-size:9.5px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:#ffd700;color:#000;margin-bottom:3px}
+.kf-and-card-head h3{margin:0;font-size:16px;color:#ffd700}
+.kf-and-x{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;font-size:20px;line-height:1;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.kf-and-x.gold{background:#ffd700;color:#000;border-color:#ffd700;font-weight:900}
+#kf-promo-body{padding:18px;overflow-y:auto;max-height:70vh;font-size:14px;line-height:1.55;color:#e2e8f0}
+#kf-promo-body img{max-width:100%;height:auto;border-radius:10px;display:block;margin:10px auto}
+#kf-promo-body a{color:#00e5ff;text-decoration:underline;font-weight:700}
+#kf-promo-body iframe,#kf-promo-body video{max-width:100%;border-radius:10px}
+.kf-and-field{margin-bottom:10px;text-align:left}
+.kf-and-field label{display:block;font-size:11.5px;font-weight:700;color:#89b8d8;margin-bottom:4px}
+.kf-and-field input,.kf-and-field textarea{width:100%;box-sizing:border-box;border-radius:9px;border:1px solid rgba(0,229,255,.35);background:#000814;color:#fff;padding:10px 12px;font-size:16px;outline:none;font-family:inherit}
+.kf-and-field textarea{min-height:84px;resize:vertical}
+.kf-and-submit{width:100%;border:0;border-radius:999px;padding:11px 16px;background:linear-gradient(90deg,#00e5ff,#0c70de);color:#00101c;font-size:14px;font-weight:800;cursor:pointer;margin-top:4px}
+.kf-and-submit.green{background:linear-gradient(135deg,#10b981,#06b6d4);color:#032015}
+.kf-and-email-box{background:rgba(0,0,0,.45);border:1px solid rgba(16,185,129,.35);border-radius:10px;padding:10px 12px;margin:12px 0;text-align:left}
+.kf-and-email-box small{display:block;font-size:10px;font-weight:800;color:#10b981;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.kf-and-email-box span{font-size:14px;font-weight:700;color:#f8fafc;word-break:break-all}
+.kf-and-tags{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.kf-and-tag{font-size:9.5px;font-weight:800;color:#c084fc;background:rgba(168,85,247,.16);border:1px solid rgba(168,85,247,.35);padding:3px 9px;border-radius:999px;text-transform:uppercase}
+</style>
+
+<!-- Botón flotante único en Home (SOLO NO-VIP): Publicidad / Promociones -->
+<button type="button" id="kf-promo-btn" aria-label="Promociones y Publicidad">
+  <span class="kf-promo-dot"></span>
+  <span>PROMOCIONES</span>
+  <span id="kf-promo-arrow">▲</span>
+</button>
+<div id="kf-promo-menu" role="menu">
+  <button type="button" class="kf-promo-opt" id="kf-promo-opt-publi">
+    <span style="font-size:18px;">📢</span>
+    <span><b>Publicidad</b><small>Anuncios y patrocinio</small></span>
+  </button>
+  <button type="button" class="kf-promo-opt" id="kf-promo-opt-promo">
+    <span style="font-size:18px;">⭐</span>
+    <span><b>Promociones</b><small>Ofertas VIP KikeFlix</small></span>
+  </button>
+</div>
+
+<!-- Modal Publicidad / Promociones -->
+<div class="kf-and-overlay" id="kf-promo-modal" aria-hidden="true">
+  <div class="kf-and-card gold">
+    <div class="kf-and-card-head">
+      <div>
+        <span class="kf-and-badge" id="kf-promo-badge">ANUNCIO OFICIAL</span>
+        <h3 id="kf-promo-title">Cargando...</h3>
+      </div>
+      <button type="button" class="kf-and-x gold" id="kf-promo-close" aria-label="Cerrar">×</button>
+    </div>
+    <div id="kf-promo-body"></div>
+  </div>
+</div>
+
+<!-- Modal Reportar Problema (Google Form interno, no saca de la app) -->
+<div class="kf-and-overlay" id="kf-report-modal" aria-hidden="true">
+  <div class="kf-and-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+      <h3 style="margin:0;color:#ffd54f;font-size:17px;">Reportar problema</h3>
+      <button type="button" class="kf-and-x" id="kf-report-close" aria-label="Cerrar">×</button>
+    </div>
+    <form id="kf-report-form" action="https://docs.google.com/forms/d/e/1FAIpQLSf-qFhI6UVro7h42Pj0iCPykR4Z-cMW84mWxXr68xSH4VhmnA/formResponse" method="POST" target="kf-report-hidden-iframe">
+      <div class="kf-and-field">
+        <label for="kf-rep-nombre">Nombre</label>
+        <input id="kf-rep-nombre" name="entry.357210676" type="text" placeholder="Tu nombre" required>
+      </div>
+      <div class="kf-and-field">
+        <label for="kf-rep-email">Correo</label>
+        <input id="kf-rep-email" name="entry.1555786879" type="email" placeholder="tu@correo.com" required>
+      </div>
+      <div class="kf-and-field">
+        <label for="kf-rep-titulo">Contenido</label>
+        <input id="kf-rep-titulo" name="entry.728898214" type="text" readonly required>
+      </div>
+      <div class="kf-and-field">
+        <label for="kf-rep-msg">Describe el error</label>
+        <textarea id="kf-rep-msg" name="entry.628205538" placeholder="Ej: No carga el video, audio desfasado..." required></textarea>
+      </div>
+      <button type="submit" class="kf-and-submit" id="kf-rep-submit">Enviar reporte</button>
+    </form>
+    <iframe name="kf-report-hidden-iframe" title="envio" style="display:none;width:0;height:0;border:0;"></iframe>
+  </div>
+</div>
+
+<!-- Modal Brevo Suscriptor (1 sola vez) -->
+<div class="kf-and-overlay" id="kf-brevo-modal" aria-hidden="true">
+  <div class="kf-and-card" style="text-align:center;">
+    <button type="button" class="kf-and-x" id="kf-brevo-close" aria-label="Cerrar" style="position:absolute;top:12px;right:12px;">×</button>
+    <div class="kf-and-tags">
+      <span class="kf-and-tag">Películas</span>
+      <span class="kf-and-tag">Series</span>
+      <span class="kf-and-tag">TV Online</span>
+    </div>
+    <h3 style="margin:4px 0 6px;font-size:20px;">¡Estrenos Semanales! 🎬</h3>
+    <p style="margin:0;color:#aebbd0;font-size:13px;">Solicita tu Membresía de prueba.</p>
+    <div class="kf-and-email-box">
+      <small>Cuenta a registrar</small>
+      <span id="kf-brevo-email">Detectando...</span>
+    </div>
+    <button type="button" class="kf-and-submit green" id="kf-brevo-accept">ACEPTAR</button>
+  </div>
+</div>
+
+<!-- Modal Aviso Legal (1 sola vez) -->
+<div class="kf-and-overlay" id="kf-legal-modal" aria-hidden="true">
+  <div class="kf-and-card" style="text-align:center;">
+    <h3 style="margin:0 0 10px;color:#00e5ff;font-size:18px;">AVISO LEGAL IMPORTANTE</h3>
+    <p style="font-size:13.5px;line-height:1.5;color:#dbe7f3;margin:0 0 10px;">Esta aplicación no aloja ningún archivo de video en nuestros servidores.</p>
+    <p style="font-size:13px;line-height:1.5;color:#aebbd0;margin:0 0 10px;">Todo el contenido audiovisual que encuentras aquí es incrustado directamente desde servicios de terceros, los cuales son los únicos responsables de su alojamiento y políticas de uso.</p>
+    <p style="font-size:12.5px;line-height:1.45;color:#8fa3b8;margin:0 0 16px;">No almacenamos ni distribuimos material con derechos de autor. Al continuar, aceptas estos términos.</p>
+    <button type="button" class="kf-and-submit green" id="kf-legal-ok">Entendido y Continuar</button>
+  </div>
+</div>
+
+<script id="kf-ios-extras-script">
+(function(){
+  /* ===== UTILIDADES COMPARTIDAS ===== */
+  function escHtml(t){
+    return String(t == null ? '' : t)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function fbReady(){
+    return !!(typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length && firebase.database && firebase.auth);
+  }
+  function esVipAhora(){
+    var r = String(window.__kfRango || '').toUpperCase();
+    var dr = document.getElementById('display-rango');
+    var drTxt = dr ? String(dr.innerText || dr.textContent || '').trim().toUpperCase() : '';
+    return !!(window.esVipUsuario || r === 'VIP' || r === 'ADMIN' || drTxt === 'VIP' || drTxt === 'ADMIN');
+  }
+  function enHomeVisible(){
+    var home = document.getElementById('screen-home');
+    return !!(home && !home.hidden);
+  }
+  function gateOSelAbierto(){
+    var gate = document.getElementById('kikeflix-gate');
+    var sel = document.getElementById('selector-perfiles');
+    var gateOn = !!(gate && gate.style.display && gate.style.display !== 'none');
+    var selOn = !!(sel && sel.style.display && sel.style.display !== 'none');
+    return gateOn || selOn;
+  }
+  function playerAbierto(){
+    var ps = document.getElementById('player-screen');
+    return !!(ps && !ps.hidden);
+  }
+  function formatoHoraCorta(ts){
+    if(!ts) return '';
+    var d = new Date(ts), diff = Date.now() - ts;
+    if(diff < 60000) return 'ahora';
+    if(diff < 3600000) return 'hace ' + Math.floor(diff/60000) + 'min';
+    if(diff < 86400000) return 'hace ' + Math.floor(diff/3600000) + 'h';
+    return String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + d.getFullYear();
+  }
+  window.kfCopiarTextoSeguro = function(texto, msgOk){
+    var txt = String(texto || '').trim();
+    if(!txt) return;
+    function ok(){ if(typeof window.kfAlert === 'function') window.kfAlert(msgOk || 'Copiado al portapapeles'); }
+    function fallback(){
+      try{
+        var ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        ok();
+      }catch(e){}
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(ok).catch(fallback);
+    } else {
+      fallback();
+    }
+  };
+
+  /* ===== 1. VISITAS + COMPARTIR + REPORTAR + COMENTARIOS EN #modal ===== */
+  var currentCmtRef = null;
+  var currentCmtCb = null;
+  var currentPostId = '';
+  var currentItem = null;
+
+  function limpiarListenerComentarios(){
+    if(currentCmtRef && currentCmtCb){
+      try{ currentCmtRef.off('value', currentCmtCb); }catch(e){}
+    }
+    currentCmtRef = null;
+    currentCmtCb = null;
+  }
+
+  function cargarVisitasYComentarios(it){
+    var box = document.getElementById('m-ios-extras');
+    if(!box || !it) return;
+    box.style.display = 'block';
+    currentItem = it;
+    currentPostId = String(it.id || '').replace(/[^a-zA-Z0-9_-]/g, '');
+
+    var vNum = document.getElementById('kf-and-views-num');
+    if(vNum) vNum.textContent = '0';
+
+    var list = document.getElementById('kf-and-comments-list');
+    var countEl = document.getElementById('kf-and-comments-count');
+    var loginHint = document.getElementById('kf-and-comments-login');
+    var form = document.getElementById('kf-and-comments-form');
+    var myAv = document.getElementById('kf-and-my-avatar');
+    limpiarListenerComentarios();
+
+    if(!currentPostId || !fbReady()){
+      if(list) list.innerHTML = '<div class="kf-and-cmt-empty">Comentarios disponibles al conectar sesión.</div>';
+      if(countEl) countEl.textContent = '0';
+      if(loginHint) loginHint.style.display = 'block';
+      if(form) form.style.display = 'none';
+      return;
+    }
+
+    // Contador de visitas atómico
+    var refViews = firebase.database().ref('visitas_peliculas/' + currentPostId);
+    refViews.transaction(function(curr){ return (curr || 0) + 1; }).then(function(res){
+      if(res && res.snapshot && vNum && currentPostId === String(it.id || '').replace(/[^a-zA-Z0-9_-]/g, '')){
+        vNum.textContent = String(res.snapshot.val() || 0);
+      }
+    }).catch(function(){
+      refViews.once('value').then(function(s){
+        if(vNum) vNum.textContent = String(s.val() || 0);
+      }).catch(function(){});
+    });
+
+    // Estado login para comentar
+    var user = firebase.auth().currentUser;
+    if(user){
+      if(loginHint) loginHint.style.display = 'none';
+      if(form) form.style.display = 'flex';
+      var avUrl = (window.perfilActivoKf && window.perfilActivoKf.avatar) || user.photoURL || 'https://www.w3schools.com/howto/img_avatar.png';
+      if(myAv) myAv.src = avUrl;
+    } else {
+      if(loginHint) loginHint.style.display = 'block';
+      if(form) form.style.display = 'none';
+    }
+
+    // Escuchar comentarios
+    if(list) list.innerHTML = '<div class="kf-and-cmt-empty">Cargando comentarios...</div>';
+    currentCmtRef = firebase.database().ref('comentarios_peliculas/' + currentPostId);
+    currentCmtCb = function(snap){
+      if(!list) return;
+      var data = snap.val() || {};
+      var arr = [];
+      Object.keys(data).forEach(function(k){ arr.push(Object.assign({ _id: k }, data[k])); });
+      arr.sort(function(a, b){ return (b.timestamp || 0) - (a.timestamp || 0); });
+      if(countEl) countEl.textContent = String(arr.length);
+      if(!arr.length){
+        list.innerHTML = '<div class="kf-and-cmt-empty">Sé el primero en comentar.</div>';
+        return;
+      }
+      var curUser = firebase.auth().currentUser;
+      list.innerHTML = arr.map(function(c){
+        var mio = curUser && c.uid === curUser.uid;
+        var vip = (c.rango === 'VIP' || c.rango === 'ADMIN');
+        var foto = escHtml(c.foto || 'https://www.w3schools.com/howto/img_avatar.png');
+        var nom = escHtml(c.nombre || 'Anónimo');
+        var txt = escHtml(c.texto || '');
+        return '<div class="kf-and-cmt' + (mio ? ' mio' : '') + '">' +
+          '<img src="' + foto + '" alt="">' +
+          '<div class="kf-and-cmt-body">' +
+            '<div class="kf-and-cmt-meta"><span>' + nom + (vip ? ' <span style="color:#ffd700;">★</span>' : '') + '</span><span class="kf-and-cmt-time">' + escHtml(formatoHoraCorta(c.timestamp)) + '</span></div>' +
+            '<div class="kf-and-cmt-text">' + txt + '</div>' +
+          '</div></div>';
+      }).join('');
+    };
+    currentCmtRef.on('value', currentCmtCb);
+  }
+
+  window.kfAbrirExtrasModalIos = cargarVisitasYComentarios;
+  window.kfCerrarExtrasModalIos = function(){
+    limpiarListenerComentarios();
+  };
+
+  // Compartir
+  function urlCompartir(){
+    return (currentItem && currentItem.link) ? currentItem.link : 'https://kikeflixtv.blogspot.com/';
+  }
+  function tituloCompartir(){
+    return (currentItem && currentItem.title) ? currentItem.title : 'KikeFlix';
+  }
+  var nativeShareBtn = document.getElementById('kf-ios-share-native');
+  if(nativeShareBtn && typeof navigator !== 'undefined' && typeof navigator.share === 'function'){
+    nativeShareBtn.style.display = 'inline-flex';
+    nativeShareBtn.addEventListener('click', function(){
+      navigator.share({ title: tituloCompartir(), text: tituloCompartir(), url: urlCompartir() }).catch(function(){});
+    });
+  }
+  document.getElementById('kf-and-share-fb')?.addEventListener('click', function(){
+    window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(urlCompartir()), '_blank', 'noopener');
+  });
+  document.getElementById('kf-and-share-tg')?.addEventListener('click', function(){
+    window.open('https://t.me/share/url?url=' + encodeURIComponent(urlCompartir()) + '&text=' + encodeURIComponent(tituloCompartir()), '_blank', 'noopener');
+  });
+  document.getElementById('kf-and-share-wa')?.addEventListener('click', function(){
+    window.open('https://wa.me/?text=' + encodeURIComponent(tituloCompartir() + ' - ' + urlCompartir()), '_blank', 'noopener');
+  });
+  document.getElementById('kf-and-share-copy')?.addEventListener('click', function(){
+    window.kfCopiarTextoSeguro(urlCompartir(), 'Enlace copiado');
+  });
+
+  // Publicar comentario
+  document.getElementById('kf-and-comments-form')?.addEventListener('submit', function(e){
+    e.preventDefault();
+    var inp = document.getElementById('kf-and-comment-input');
+    var texto = String((inp && inp.value) || '').trim();
+    if(!texto || !currentPostId || !fbReady()) return;
+    var user = firebase.auth().currentUser;
+    if(!user){ if(window.kfAlert) window.kfAlert('Inicia sesión para comentar'); return; }
+    if(texto.length > 1000){ if(window.kfAlert) window.kfAlert('Máximo 1000 caracteres'); return; }
+    var btn = this.querySelector('button[type="submit"]');
+    if(btn) btn.disabled = true;
+    firebase.database().ref('usuarios/' + user.uid).once('value').then(function(s){
+      var d = s.val() || {};
+      var nombre = (window.perfilActivoKf && window.perfilActivoKf.nombre) || d.nombre || user.displayName || (user.email || '').split('@')[0] || 'Usuario';
+      var foto = (window.perfilActivoKf && window.perfilActivoKf.avatar) || d.foto || user.photoURL || 'https://www.w3schools.com/howto/img_avatar.png';
+      var rango = d.rango || window.__kfRango || 'User';
+      return firebase.database().ref('comentarios_peliculas/' + currentPostId).push({
+        nombre: nombre, foto: foto, rango: rango, texto: texto, uid: user.uid,
+        timestamp: firebase.database.ServerValue.TIMESTAMP
+      });
+    }).then(function(){
+      if(inp) inp.value = '';
+    }).catch(function(err){
+      if(window.kfAlert) window.kfAlert('No se pudo publicar: ' + (err && err.message || 'error'));
+    }).finally(function(){
+      if(btn) btn.disabled = false;
+    });
+  });
+
+  // Reportar problema (modal interno con Google Forms)
+  var repModal = document.getElementById('kf-report-modal');
+  var repForm = document.getElementById('kf-report-form');
+  function abrirReportar(){
+    if(!repModal) return;
+    var u = fbReady() ? firebase.auth().currentUser : null;
+    var nomEl = document.getElementById('kf-rep-nombre');
+    var mailEl = document.getElementById('kf-rep-email');
+    var titEl = document.getElementById('kf-rep-titulo');
+    if(nomEl && !nomEl.value){
+      nomEl.value = (window.perfilActivoKf && window.perfilActivoKf.nombre) || (u && u.displayName) || '';
+    }
+    if(mailEl && !mailEl.value && u && u.email) mailEl.value = u.email;
+    if(titEl) titEl.value = tituloCompartir();
+    repModal.classList.add('open');
+    repModal.setAttribute('aria-hidden', 'false');
+  }
+  function cerrarReportar(){
+    if(!repModal) return;
+    repModal.classList.remove('open');
+    repModal.setAttribute('aria-hidden', 'true');
+  }
+  document.getElementById('kf-and-btn-reportar')?.addEventListener('click', abrirReportar);
+  document.getElementById('kf-report-close')?.addEventListener('click', cerrarReportar);
+  repModal?.addEventListener('click', function(e){ if(e.target === repModal) cerrarReportar(); });
+  repForm?.addEventListener('submit', function(){
+    var sb = document.getElementById('kf-rep-submit');
+    if(sb){ sb.disabled = true; sb.textContent = 'Enviando...'; }
+    setTimeout(function(){
+      if(sb){ sb.disabled = false; sb.textContent = 'Enviar reporte'; }
+      var msg = document.getElementById('kf-rep-msg');
+      if(msg) msg.value = '';
+      cerrarReportar();
+      if(window.kfAlert) window.kfAlert('Reporte enviado. ¡Gracias por avisar!');
+    }, 900);
+  });
+
+  /* ===== 2. BOTÓN DE PUBLICIDAD / PROMOCIONES (SOLO NO-VIP EN HOME) ===== */
+  var promoBtn = document.getElementById('kf-promo-btn');
+  var promoMenu = document.getElementById('kf-promo-menu');
+  var promoArrow = document.getElementById('kf-promo-arrow');
+  var promoModal = document.getElementById('kf-promo-modal');
+  var promoBadge = document.getElementById('kf-promo-badge');
+  var promoTitle = document.getElementById('kf-promo-title');
+  var promoBody = document.getElementById('kf-promo-body');
+  var promoClose = document.getElementById('kf-promo-close');
+  var promoAbierto = false;
+  var promoTimer = null;
+  var promoReqId = 0;
+
+  function actualizarVisibilidadPromo(){
+    if(!promoBtn) return;
+    var mostrar = !esVipAhora() && enHomeVisible() && !gateOSelAbierto() && !playerAbierto();
+    promoBtn.style.display = mostrar ? 'inline-flex' : 'none';
+    if(!mostrar && promoMenu){
+      promoMenu.classList.remove('open');
+      if(promoArrow) promoArrow.style.transform = 'rotate(0deg)';
+    }
+  }
+  window.kfActualizarBtnPromoIos = actualizarVisibilidadPromo;
+  setInterval(actualizarVisibilidadPromo, 1200);
+
+  promoBtn?.addEventListener('click', function(e){
+    e.stopPropagation();
+    var open = promoMenu.classList.toggle('open');
+    if(promoArrow) promoArrow.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+  });
+  document.addEventListener('click', function(e){
+    if(promoMenu && promoBtn && !promoMenu.contains(e.target) && !promoBtn.contains(e.target)){
+      promoMenu.classList.remove('open');
+      if(promoArrow) promoArrow.style.transform = 'rotate(0deg)';
+    }
+  });
+
+  function cargarFeedEtiqueta(etiqueta, cb){
+    var cbName = 'kfPromoCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+    var finished = false;
+    var script = document.createElement('script');
+    var timer = null;
+
+    function limpiar(){
+      if(timer){ clearTimeout(timer); timer = null; }
+      try { delete window[cbName]; } catch(e){ window[cbName] = undefined; }
+      if(script && script.parentNode){ script.parentNode.removeChild(script); }
+    }
+    function finalizar(err, data){
+      if(finished) return;
+      finished = true;
+      limpiar();
+      cb(err, data);
+    }
+
+    window[cbName] = function(data){
+      try {
+        var entries = data && data.feed && data.feed.entry;
+        if(entries && entries.length){
+          var p = entries[0];
+          finalizar(null, {
+            titulo: (p.title && p.title.$t) || 'Anuncio',
+            contenido: (p.content && p.content.$t) || (p.summary && p.summary.$t) || ''
+          });
+        } else {
+          finalizar(null, null);
+        }
+      } catch(e){
+        finalizar(e, null);
+      }
+    };
+
+    script.async = true;
+    script.src = 'https://kikeflixtv.blogspot.com/feeds/posts/default/-/' +
+      encodeURIComponent(etiqueta) +
+      '?alt=json-in-script&max-results=1&callback=' + cbName + '&_=' + Date.now();
+    script.onerror = function(){ finalizar(new Error('JSONP load failed'), null); };
+    timer = setTimeout(function(){ finalizar(new Error('JSONP timeout'), null); }, 12000);
+    (document.head || document.body || document.documentElement).appendChild(script);
+  }
+  function vincularAutoCierrePromo(){
+    clearTimeout(promoTimer);
+    var audio = promoBody && promoBody.querySelector('audio');
+    if(audio){
+      audio.play().catch(function(){});
+      audio.onended = cerrarPromoModal;
+      promoTimer = setTimeout(function(){ if(promoAbierto) cerrarPromoModal(); }, 35000);
+    } else {
+      promoTimer = setTimeout(function(){ if(promoAbierto) cerrarPromoModal(); }, 20000);
+    }
+  }
+  function cerrarPromoModal(){
+    clearTimeout(promoTimer);
+    promoAbierto = false;
+    promoReqId++;
+    if(promoModal){
+      promoModal.classList.remove('open');
+      promoModal.setAttribute('aria-hidden', 'true');
+    }
+    if(promoBody){
+      promoBody.querySelectorAll('audio,video').forEach(function(m){ try{ m.pause(); m.currentTime = 0; }catch(e){} });
+    }
+  }
+  function abrirPromoModal(tipo, esAuto){
+    var esVip = esVipAhora();
+    if(esAuto && (esVip || gateOSelAbierto())) return;
+    if(promoMenu){ promoMenu.classList.remove('open'); if(promoArrow) promoArrow.style.transform = 'rotate(0deg)'; }
+    promoAbierto = true;
+    promoModal.classList.add('open');
+    promoModal.setAttribute('aria-hidden', 'false');
+
+    var esPubli = (tipo === 'publicidad');
+    promoBadge.textContent = esPubli ? 'ANUNCIO PATROCINADO' : 'OFERTA EXCLUSIVA VIP';
+    promoTitle.textContent = esPubli ? 'Cargando Publicidad...' : 'Cargando Promociones...';
+
+    if(esPubli && esAuto && !esVip){
+      promoClose.style.display = 'none';
+      promoClose.disabled = true;
+    } else {
+      promoClose.style.display = 'flex';
+      promoClose.disabled = false;
+    }
+    promoBody.innerHTML = '<div style="text-align:center;padding:36px 12px;color:#ffd700;">Cargando contenido...</div>';
+
+    var myReqId = ++promoReqId;
+    cargarFeedEtiqueta(esPubli ? 'PUBLICIDAD' : 'PROMOCIONES', function(err, post){
+      if(myReqId !== promoReqId || !promoAbierto) return;
+      if(post && post.contenido){
+        promoTitle.textContent = post.titulo;
+        promoBody.innerHTML = post.contenido;
+        if(esPubli && esAuto && !esVip){
+          promoClose.style.display = 'none';
+          promoClose.disabled = true;
+          setTimeout(function(){
+            var rev = promoBody.querySelector('.kike-btn-revelar');
+            if(rev) rev.click();
+            vincularAutoCierrePromo();
+          }, 300);
+        }
+      } else {
+        promoTitle.textContent = esPubli ? 'Publicidad Oficial KikeFlix' : 'Promociones KikeFlix VIP';
+        promoBody.innerHTML = '<div style="text-align:center;padding:32px 12px;"><div style="font-size:40px;margin-bottom:10px;">' + (esPubli ? '📢' : '⭐') + '</div><p style="color:#cbd5e1;margin:0;">' + (esPubli ? 'Espacio publicitario disponible.' : 'Consulta nuestras ofertas VIP en Contáctanos.') + '</p></div>';
+        promoClose.style.display = 'flex';
+        promoClose.disabled = false;
+      }
+    });
+  }
+  document.getElementById('kf-promo-opt-publi')?.addEventListener('click', function(){ abrirPromoModal('publicidad', false); });
+  document.getElementById('kf-promo-opt-promo')?.addEventListener('click', function(){ abrirPromoModal('promociones', false); });
+  promoClose?.addEventListener('click', function(){ if(!promoClose.disabled) cerrarPromoModal(); });
+  promoModal?.addEventListener('click', function(e){ if(e.target === promoModal && !promoClose.disabled) cerrarPromoModal(); });
+
+  // Disparos automáticos: 5 min inicial, luego cada 30 min (solo no-VIP)
+  setTimeout(function(){ if(!promoAbierto) abrirPromoModal('publicidad', true); }, 300000);
+  setInterval(function(){ if(!promoAbierto) abrirPromoModal('publicidad', true); }, 1800000);
+
+  /* ===== 3. AVISO LEGAL (1 VEZ) + BREVO SUSCRIPTOR (1 VEZ, EN COLA) ===== */
+  var legalModal = document.getElementById('kf-legal-modal');
+  var brevoModal = document.getElementById('kf-brevo-modal');
+  var brevoMostradoEnSesion = false;
+
+  function mostrarAvisoLegalSiCorresponde(){
+    if(localStorage.getItem('manifiesto_visto') === 'true') return false;
+    if(!legalModal || legalModal.classList.contains('open')) return true;
+    legalModal.classList.add('open');
+    legalModal.setAttribute('aria-hidden', 'false');
+    return true;
+  }
+  document.getElementById('kf-legal-ok')?.addEventListener('click', function(){
+    try{ localStorage.setItem('manifiesto_visto', 'true'); }catch(e){}
+    if(legalModal){ legalModal.classList.remove('open'); legalModal.setAttribute('aria-hidden', 'true'); }
+    setTimeout(verificarBrevoSiCorresponde, 400);
+  });
+
+  function obtenerCorreoUsuario(){
+    try{
+      if(fbReady() && firebase.auth().currentUser && firebase.auth().currentUser.email){
+        return { email: firebase.auth().currentUser.email, name: firebase.auth().currentUser.displayName || 'Usuario' };
+      }
+    }catch(e){}
+    try{
+      if(window.perfilActivoKf && window.perfilActivoKf.email){
+        return { email: window.perfilActivoKf.email, name: window.perfilActivoKf.nombre || 'Usuario' };
+      }
+    }catch(e){}
+    return null;
+  }
+
+  function verificarBrevoSiCorresponde(){
+    if(brevoMostradoEnSesion) return;
+    if(localStorage.getItem('kikeflix_vip_completado') === 'true') return;
+    if(gateOSelAbierto()) return;
+    if(mostrarAvisoLegalSiCorresponde()) return;
+    var info = obtenerCorreoUsuario();
+    if(!info || !info.email || !brevoModal) return;
+
+    brevoMostradoEnSesion = true;
+    var emailEl = document.getElementById('kf-brevo-email');
+    if(emailEl){ emailEl.textContent = info.email; emailEl.style.color = '#10b981'; }
+    brevoModal.classList.add('open');
+    brevoModal.setAttribute('aria-hidden', 'false');
+
+    var btnAcc = document.getElementById('kf-brevo-accept');
+    if(btnAcc){
+      btnAcc.onclick = function(){
+        btnAcc.disabled = true;
+        btnAcc.textContent = 'ENVIANDO...';
+        try{ localStorage.setItem('kikeflix_vip_completado', 'true'); }catch(e){}
+        fetch('https://kikeflix-suscriptor.elpatiodelsabor-82.workers.dev/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ email: info.email, name: info.name })
+        })
+        .then(function(res){
+          if(res.ok){
+            btnAcc.textContent = '¡ACEPTADO! 🎬';
+            setTimeout(function(){ brevoModal.classList.remove('open'); brevoModal.setAttribute('aria-hidden', 'true'); }, 600);
+          } else {
+            btnAcc.textContent = 'ERROR AL REGISTRAR';
+            btnAcc.disabled = false;
+          }
+        })
+        .catch(function(){
+          btnAcc.textContent = 'ERROR DE RED';
+          btnAcc.disabled = false;
+        });
+      };
+    }
+  }
+  document.getElementById('kf-brevo-close')?.addEventListener('click', function(){
+    if(brevoModal){ brevoModal.classList.remove('open'); brevoModal.setAttribute('aria-hidden', 'true'); }
+  });
+
+  // Esperar a que termine login y selector de perfiles antes de mostrar Aviso Legal o Brevo
+  var chkModals = setInterval(function(){
+    if(!gateOSelAbierto()){
+      if(!mostrarAvisoLegalSiCorresponde()){
+        verificarBrevoSiCorresponde();
+        if(brevoMostradoEnSesion || localStorage.getItem('kikeflix_vip_completado') === 'true'){
+          clearInterval(chkModals);
+        }
+      }
+    }
+  }, 1500);
+})();
+</script>
+
+
 </body></html>
