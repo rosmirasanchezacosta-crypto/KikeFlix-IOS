@@ -3634,34 +3634,102 @@ KikeFlix TV no aloja archivos propios; únicamente indexa enlaces a contenidos d
   #seccion-4 .marco-noticias-wrap {
     width:100%;
     text-align:center;
-    padding:0 1% 20px;
+    padding:4px 1% 14px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    box-sizing:border-box;
+  }
+
+  #seccion-4 .contenedor-botones-noticias {
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:8px;
+    margin:4px auto 0;
+    width:98%;
+    max-width:1200px;
+    flex:0 0 auto;
+  }
+
+  #seccion-4 .btn-periodico {
+    background-color:#16213e;
+    color:#ffffff;
+    border:2px solid #0f3460;
+    padding:8px 14px;
+    border-radius:6px;
+    cursor:pointer;
+    font-weight:bold;
+    font-size:13px;
+    transition:all 0.2s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+
+  #seccion-4 .btn-periodico:hover {
+    background-color:#0f3460;
+    border-color:#4b00fa;
+  }
+
+  #seccion-4 .btn-periodico.activo {
+    background-color:#4b00fa;
+    border-color:#00f51d;
   }
 
   #seccion-4 #marco-noticias {
     display:block;
     width:100%;
-    height:85vh;
+    height:78vh;
     border-radius:10px;
     border:2px solid #163858;
     background:#000;
   }
 
   @media(max-width:768px) {
+    #seccion-4 .contenedor-botones-noticias {
+      gap:5px;
+      width:98%;
+    }
+    #seccion-4 .btn-periodico {
+      padding:5px 9px;
+      font-size:11px;
+      border-radius:5px;
+      border-width:1.5px;
+    }
     #seccion-4 #marco-noticias {
-      height:80vh;
+      height:72vh;
     }
   }
 </style>
 <div class="marco-noticias-wrap">
- <iframe
-  id="marco-noticias"
-  aria-label="Centro de periódicos KikeFlix"
-  title="Centro de periódicos KikeFlix"
-  src="https://publicopruebas.blogspot.com/p/el-heraldo.html"
-  loading="eager">
-</iframe>
+  <div class="contenedor-botones-noticias">
+    <button type="button" class="btn-periodico activo" onclick="cambiarPeriodico('https://www.elheraldo.co/', this)">El Heraldo</button>
+    <button type="button" class="btn-periodico" onclick="cambiarPeriodico('https://www.elpais.com.co/', this)">El País</button>
+    <button type="button" class="btn-periodico" onclick="cambiarPeriodico('https://kikeflix-elpilon.elpatiodelsabor-82.workers.dev/', this)">El Pilón</button>
+    <button type="button" class="btn-periodico" onclick="cambiarPeriodico('https://www.vanguardia.com/', this)">Vanguardia</button>
+    <button type="button" class="btn-periodico" onclick="cambiarPeriodico('https://www.eluniversal.com.co/', this)">El Universal</button>
+    <button type="button" class="btn-periodico" onclick="cambiarPeriodico('https://www.qhubo.com/', this)">Q'Hubo</button>
+    <button type="button" class="btn-periodico" onclick="cambiarPeriodico('https://elmeridiano.co/', this)">El Meridiano</button>
+    <button type="button" class="btn-periodico" onclick="cambiarPeriodico('https://cronicadelquindio.com/', this)">Crónica del Quindío</button>
+    <button type="button" class="btn-periodico" onclick="cambiarPeriodico('https://kikeflixprotocolocandela.blogspot.com/', this)">Candelazo</button>
+  </div>
+  <iframe
+    id="marco-noticias"
+    aria-label="Centro de periódicos KikeFlix"
+    title="Centro de periódicos KikeFlix"
+    src="https://www.elheraldo.co/"
+    loading="eager">
+  </iframe>
 </div>
- </section> 
+<script id="kf-noticias-switch-script">
+function cambiarPeriodico(url, botonClickeado) {
+  var marco = document.getElementById('marco-noticias');
+  if (marco && url) marco.src = url;
+  var botones = document.querySelectorAll('#seccion-4 .btn-periodico');
+  botones.forEach(function(btn) { btn.classList.remove('activo'); });
+  if (botonClickeado) botonClickeado.classList.add('activo');
+}
+</script>
+</section> 
   
 <div class="app-screen" id="favoritos-notificaciones" hidden>
   <section class="section" id="hub-favoritos">
@@ -4622,8 +4690,8 @@ function showAppScreen(id){
 
   if(id === 'seccion-4'){
     const marco = document.getElementById('marco-noticias');
-    if(marco){
-      marco.src = 'https://publicopruebas.blogspot.com/p/el-heraldo.html';
+    if(marco && (!marco.getAttribute('src') || marco.getAttribute('src') === 'about:blank')){
+      marco.src = 'https://www.elheraldo.co/';
     }
   }
 }
@@ -9898,11 +9966,13 @@ header.top {
     height: 100% !important;
     padding: 4px 0 0 !important;
     display: flex !important;
+    flex-direction: column !important;
   }
   #seccion-4 #marco-noticias {
     width: 100% !important;
     height: 100% !important;
     flex: 1 !important;
+    min-height: 0 !important;
   }
 }
 @media (min-width: 760px) and (max-height: 760px) {
