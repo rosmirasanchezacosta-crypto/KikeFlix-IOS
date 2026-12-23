@@ -10428,4 +10428,932 @@ body.tv-music-fs-on #seccion-2 .tv-music-stage {
   iniciarGuardia();
   setInterval(iniciarGuardia, 1500);
 })();
-</script></body></html>
+</script>
+<!-- ===== CHAT FLOTANTE KIKEFLIX (ADAPTADO IOS) ===== -->
+<style id="kf-chat-styles">
+  .punto-status { width: 10px; height: 10px; border-radius: 50%; display: block; position: absolute; bottom: 0; right: 0; border: 1.5px solid #001d3d; z-index: 10; }
+  .neon-verde { background: #39ff14; box-shadow: 0 0 10px #39ff14; }
+  .neon-rojo { background: #ff073a; box-shadow: 0 0 8px #ff073a; }
+  .punto-gris { background: #555; }
+  .mi-perfil-header { position: relative; width: 30px; height: 30px; margin-left: 5px; flex-shrink: 0; }
+  .mi-perfil-header img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 1.5px solid rgba(255,255,255,0.3); }
+  .punto-arriba { top: -2px !important; right: -2px !important; bottom: auto !important; }
+  .modo-borroso { filter: blur(5px); pointer-events: none; user-select: none; -webkit-user-select: none; }
+  #capa-vip-dentro { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0, 29, 61, 0.94); border: 2px solid #ffd700; border-radius: 15px; padding: 15px; text-align: center; width: 82%; z-index: 1000; color: white; display: none; }
+  @keyframes vibrar-burbuja { 0% { transform: scale(1); } 50% { transform: scale(1.12); } 100% { transform: scale(1); } }
+  .notificar-vibrar { animation: vibrar-burbuja 0.6s ease infinite; }
+  .tab-btn { background: #001d3d; color: white; border: none; padding: 10px 2px; border-radius: 5px; font-size: 9px; cursor: pointer; font-weight: bold; transition: 0.25s; white-space: nowrap; flex: 1; text-align: center; overflow: visible !important; position: relative; margin-top: 5px; -webkit-tap-highlight-color: transparent; }
+  .tab-activa { background: #39ff14 !important; border: 2px solid #000000 !important; color: #000000 !important; box-shadow: 0 0 15px #39ff14; font-weight: bold; }
+  .msg-wrapper { display: flex; align-items: flex-end; gap: 8px; margin-bottom: 12px; max-width: 90%; }
+  .msg-wrapper-mio { align-self: flex-end; flex-direction: row-reverse; }
+  .msg-wrapper-otro { align-self: flex-start; }
+  .img-chat { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255,255,255,0.2); flex-shrink: 0; }
+  .msg-box { display: flex; flex-direction: column; text-align: left; }
+  .msg-text { padding: 8px 12px; border-radius: 12px; font-size: 13px; line-height: 1.4; position: relative; color: white; word-break: break-word; }
+  .msg-recibido { background: #1a2a3a; border-left: 3px solid #bc13fe; border-top-left-radius: 2px; }
+  .msg-mio { background: #2a3a4a; border-right: 3px solid #00e5ff; border-top-right-radius: 2px; text-align: left; word-break: break-word; }
+  .msg-name { font-size: 10px; color: #ffc300; margin-bottom: 2px; font-weight: bold; cursor: pointer; }
+  #burbuja-chat { position: fixed; bottom: calc(20px + env(safe-area-inset-bottom)); right: calc(18px + env(safe-area-inset-right)); width: 70px; height: 70px; cursor: pointer; z-index: 999997; display: none; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
+  #chat-kikeflix {
+    display: flex;
+    flex-direction: column;
+    width: min(380px, calc(100vw - 20px));
+    position: fixed;
+    bottom: calc(96px + env(safe-area-inset-bottom));
+    right: calc(10px + env(safe-area-inset-right));
+    background: #001d3d;
+    border: 2px solid #00e5ff;
+    border-radius: 15px;
+    overflow: hidden;
+    z-index: 999998;
+    height: min(500px, calc(100vh - 130px - env(safe-area-inset-bottom)));
+    height: min(500px, calc(100dvh - 130px - env(safe-area-inset-bottom)));
+    box-shadow: 0 12px 40px rgba(0,0,0,0.65);
+  }
+  @media screen and (min-width: 1024px) {
+    #chat-kikeflix {
+      height: 530px !important;
+      width: 420px !important;
+      right: 110px !important;
+      bottom: 20px !important;
+    }
+  }
+  #area-mensajes { flex-grow: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 15px; display: flex; flex-direction: column; background: #001529; position: relative; }
+  .barra-input { display: flex; align-items: center; gap: 6px; padding: 8px 10px; background: #000814; border-top: 1px solid rgba(0, 229, 255, 0.2); flex-shrink: 0; }
+  .btn-accion { background: none; border: none; cursor: pointer; color: #00e5ff; display: flex; align-items: center; justify-content: center; transition: 0.2s; padding: 4px; flex-shrink: 0; -webkit-tap-highlight-color: transparent; }
+  .input-moderno { flex: 1; min-width: 0; background: #001d3d; border: 1px solid rgba(0, 229, 255, 0.3); color: white; padding: 9px 12px; border-radius: 20px; outline: none; font-size: 16px; }
+  .btn-enviar-circular { background: #bc13fe; color: white; border: none; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; -webkit-tap-highlight-color: transparent; }
+  #notif-global, #notif-privado { background: #ff073a; color: white; font-size: 10px; font-weight: bold; min-width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; position: absolute; top: -5px; right: -2px; border: 1.5px solid white; box-shadow: 0 0 5px rgba(255, 7, 58, 0.5); z-index: 100; }
+</style>
+<audio id="sonido-notif" preload="none" src="https://assets.mixkit.co/active_storage/sfx/2358/2358-preview.mp3"></audio>
+
+<div id="modalVIP" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 1000001; justify-content: center; align-items: center;">
+  <div style="background: #001d3d; padding: 20px; border-radius: 15px; text-align: center; max-width: 260px; border: 2px solid #ffd700; color: white;">
+    <div style="font-size: 40px; margin-bottom: 10px;">&#x1F451;</div>
+    <h2 style="color: #ffd700; margin: 0 0 10px 0; font-size: 16px;">ACCESO VIP</h2>
+    <p style="font-size: 12px; color: #ccc; margin-bottom: 15px;">Hazte VIP para leer tus mensajes y ver contenido adulto.</p>
+    <button type="button" onclick="window.open('https://t.me/KikeFlix', '_blank')" style="background: #0088cc; color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; font-size: 12px;">ACTIVAR EN TELEGRAM</button>
+    <button type="button" onclick="document.getElementById('modalVIP').style.display='none'" style="background: transparent; color: #888; border: none; margin-top: 10px; cursor: pointer; font-size: 12px;">Cerrar</button>
+  </div>
+</div>
+
+<div id="burbuja-chat" onclick="abrirCerrarChat()" aria-label="Abrir chat KikeFlix">
+  <svg viewBox="0 0 72 72" width="70" height="70" style="position:absolute;">
+    <path id="path-burbuja" d="M36 2 C17 2 2 17 2 36 c0 9 4 17 11 23 l-3 11 11-4 c4 2 9 3 14 3 c19 0 34-15 34-34 C70 17 55 2 36 2 Z" fill="#000000" stroke="#00e5ff" stroke-width="2.5"></path>
+  </svg>
+  <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjXl2gTJsRJKqxkZKFKjD_WzohFRM815afHku72bNYU8IxOJjWKbHYsg8TYoP2ImwWKH_UZmq7S8X1Fmh7zpVwv6l7l3qIfZ0as_23jFvSM-47Gucqr5kgEhh7au6VZOP4R0PXrf-AvJsCWngzYMe9IpX50FRij9IlUzm00gSiNy0bw05vx-j7lUBm8DT0/w200-h169/logoT.png" alt="Chat KikeFlix" style="width:36px; z-index:10; transform: translateY(-3px);" />
+  <span id="notif-total" style="display:none; position:absolute; top:0; right:0; background:#bc13fe; color:white; border-radius:50%; width:22px; height:22px; font-size:12px; justify-content:center; align-items:center; font-weight:bold; border:2px solid white; z-index:20;">0</span>
+</div>
+
+<div id="chat-kikeflix" style="display:none;">
+  <div style="background: #bc13fe; padding: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-shrink: 0;">
+    <div style="display:flex; align-items:center; gap:5px; flex: 1; overflow: hidden;">
+      <button type="button" onclick="cargarGlobal()" class="tab-btn" style="position:relative;">GENERAL <span id="notif-global" style="display:none;">0</span></button>
+      <button type="button" onclick="mostrarListaPrivados()" class="tab-btn" style="position:relative;">PRIVADOS <span id="notif-privado" style="display:none;">0</span></button>
+      <button type="button" onclick="verUsuarios()" class="tab-btn">USUARIOS</button>
+      <div id="mi-foto-status" class="mi-perfil-header" style="display:flex;">
+        <img id="img-mi-perfil" src="https://www.w3schools.com/howto/img_avatar.png" alt="Mi perfil" />
+        <span id="punto-mi-perfil" class="punto-status punto-arriba"></span>
+      </div>
+    </div>
+    <span onclick="cerrarVentana()" aria-label="Cerrar chat" style="cursor:pointer; color:white; font-size:26px; font-weight:bold; line-height:1; padding:0 4px;">&times;</span>
+  </div>
+
+  <div id="chat-titulo" style="padding:6px; font-size:11px; color:#ffc300; text-align:center; font-weight:bold; background:rgba(0,0,0,0.2); flex-shrink: 0;">GLOBAL</div>
+  <div id="capa-vip-dentro">
+    <div style="font-size:25px;">&#x1F451;</div>
+    <b style="color:#ffd700; font-size:12px;">MENSAJES PRIVADOS</b>
+    <p style="font-size:11px; margin:5px 0;">Activa el rango VIP para poder chatear en privado.</p>
+    <button type="button" onclick="window.open('https://wa.me/573002096941?text=Hola,%20quiero%20activar%20mi%20rango%20VIP%20para%20el%20chat%20privado%20de%20KikeFlix', '_blank')" style="background:#25d366; color:black; border:none; padding:7px 10px; border-radius:6px; font-size:11px; cursor:pointer; font-weight:bold;">ESCRIBIR A WHATSAPP</button>
+    <p style="font-size:10px; margin:10px 0 4px; color:#aaa;">&iquest;Solo quieres comprar o pedir ayuda?</p>
+    <button type="button" onclick="cargarPrivado('QaoGwzVo2ifcx0cKSz3lMgRomgD3','KikeFlix Soporte')" style="background:#00e5ff; color:#001d3d; border:none; padding:7px 10px; border-radius:6px; font-size:11px; cursor:pointer; font-weight:bold; width:100%;">&#x1F4AC; HABLAR CON SOPORTE</button>
+  </div>
+  <div id="area-mensajes"></div>
+  <div id="preview-container" style="display:none; position:absolute; bottom:62px; left:10px; right:10px; background:#000814; border:2px solid #bc13fe; border-radius:10px; padding:10px; z-index:10000; text-align:center;">
+    <img id="img-preview" src="" alt="Vista previa" style="max-width:100%; max-height:200px; border-radius:5px; margin-bottom:10px;" />
+    <div style="display:flex; gap:10px;">
+      <button type="button" onclick="cancelarEnvio()" style="background:#ff4d4d; color:white; border:none; padding:8px; border-radius:5px; flex:1; cursor:pointer;">Cancelar</button>
+      <button type="button" onclick="confirmarEnvio()" style="background:#00e5ff; color:black; border:none; padding:8px; border-radius:5px; flex:1; font-weight:bold; cursor:pointer;">Enviar</button>
+    </div>
+  </div>
+
+  <div class="barra-input" style="position: relative;">
+    <button type="button" class="btn-accion" id="btn-subir-img" onclick="document.getElementById('input-archivo').click()" title="Imagen">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+    </button>
+    <input type="file" id="input-archivo" accept="image/*" style="display:none;" />
+
+    <button type="button" class="btn-accion" onclick="toggleEmojiPicker()" title="Emojis" style="font-size: 20px;">&#x1F60A;</button>
+
+    <div id="contenedor-emojis" style="display:none; position:absolute; bottom:60px; left:10px; background:white; border:1px solid #ddd; padding:10px; border-radius:15px; z-index:9999; grid-template-columns:repeat(5, 1fr); gap:10px; box-shadow:0 4px 15px rgba(0,0,0,0.2);">
+      <span onclick="insertarEmoji('😂')" style="cursor:pointer; font-size:22px;">&#x1F602;</span>
+      <span onclick="insertarEmoji('😍')" style="cursor:pointer; font-size:22px;">&#x1F60D;</span>
+      <span onclick="insertarEmoji('🥰')" style="cursor:pointer; font-size:22px;">&#x1F970;</span>
+      <span onclick="insertarEmoji('😘')" style="cursor:pointer; font-size:22px;">&#x1F618;</span>
+      <span onclick="insertarEmoji('😊')" style="cursor:pointer; font-size:22px;">&#x1F60A;</span>
+      <span onclick="insertarEmoji('🔥')" style="cursor:pointer; font-size:22px;">&#x1F525;</span>
+      <span onclick="insertarEmoji('❤️')" style="cursor:pointer; font-size:22px;">&#x2764;&#xFE0F;</span>
+      <span onclick="insertarEmoji('✨')" style="cursor:pointer; font-size:22px;">&#x2728;</span>
+      <span onclick="insertarEmoji('✔️')" style="cursor:pointer; font-size:22px;">&#x2714;&#xFE0F;</span>
+      <span onclick="insertarEmoji('👍')" style="cursor:pointer; font-size:22px;">&#x1F44D;</span>
+      <span onclick="insertarEmoji('🙌')" style="cursor:pointer; font-size:22px;">&#x1F64C;</span>
+      <span onclick="insertarEmoji('🙏')" style="cursor:pointer; font-size:22px;">&#x1F64F;</span>
+      <span onclick="insertarEmoji('😎')" style="cursor:pointer; font-size:22px;">&#x1F60E;</span>
+      <span onclick="insertarEmoji('🤔')" style="cursor:pointer; font-size:22px;">&#x1F914;</span>
+      <span onclick="insertarEmoji('😅')" style="cursor:pointer; font-size:22px;">&#x1F605;</span>
+      <span onclick="insertarEmoji('💀')" style="cursor:pointer; font-size:22px;">&#x1F480;</span>
+      <span onclick="insertarEmoji('😜')" style="cursor:pointer; font-size:22px;">&#x1F61C;</span>
+      <span onclick="insertarEmoji('😏')" style="cursor:pointer; font-size:22px;">&#x1F60F;</span>
+      <span onclick="insertarEmoji('🎉')" style="cursor:pointer; font-size:22px;">&#x1F389;</span>
+      <span onclick="insertarEmoji('🚫')" style="cursor:pointer; font-size:22px;">&#x1F6AB;</span>
+      <span onclick="insertarEmoji('🖕')" style="cursor:pointer; font-size:22px;">&#x1F595;</span>
+      <span onclick="insertarEmoji('💩')" style="cursor:pointer; font-size:22px;">&#x1F4A9;</span>
+      <span onclick="insertarEmoji('🤡')" style="cursor:pointer; font-size:22px;">&#x1F921;</span>
+      <span onclick="insertarEmoji('🤐')" style="cursor:pointer; font-size:22px;">&#x1F910;</span>
+    </div>
+
+    <input type="text" id="input-chat" class="input-moderno" placeholder="Escribe..." />
+
+    <button type="button" class="btn-accion" id="btn-mic" title="Audio">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+    </button>
+
+    <button type="button" onclick="enviar()" class="btn-enviar-circular" aria-label="Enviar mensaje">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"></line><polyline points="22 2 15 22 11 13 2 9 22 2"></polyline></svg>
+    </button>
+  </div>
+</div>
+
+<script id="kf-chat-script">
+const horaEntradaPagina = Date.now();
+let countG = 0, countP = 0, chatAbierto = false, modoChat = "global", destinoUID = "", refEscucha = null, refUsuarios = null, refContactosLista = null, usuariosOnlineGlobal = {};
+let bChat = document.getElementById("burbuja-chat");
+let ventana = document.getElementById("chat-kikeflix");
+let area = document.getElementById("area-mensajes");
+let modalVIP = document.getElementById("modalVIP");
+let capaVipInterna = document.getElementById("capa-vip-dentro");
+let sonido = document.getElementById("sonido-notif");
+
+function kfChatEscHtml(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+function kfChatEscJs(s) {
+  return String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+}
+
+/* ===== PORTERO: el chat SOLO existe para el perfil DUENO ===== */
+function kfEsDueno() {
+  return !!(window.perfilActivoKf && window.perfilActivoKf.master);
+}
+
+function kfEsVipChat() {
+  var dr = document.getElementById("display-rango");
+  var drTxt = dr ? String(dr.innerText || "").trim().toUpperCase() : "";
+  var rk = String(window.__kfRango || "").trim().toUpperCase();
+  return !!(window.esVipUsuario || rk === "VIP" || rk === "ADMIN" || drTxt === "VIP" || drTxt === "ADMIN");
+}
+
+function kfPlayerAbierto() {
+  var ps = document.getElementById("player-screen");
+  return !!(ps && !ps.hidden);
+}
+
+let ultimaListaUsuarios = {};
+let usuariosVisibles = 50;
+const USUARIOS_POR_PAGINA = 50;
+let db = null;
+let onlineListenerActive = false;
+function kfGetChatDb() {
+  if (db) return db;
+  if (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length && typeof firebase.database === "function") {
+    db = firebase.database();
+    return db;
+  }
+  return null;
+}
+const UID_KIKEFLIX = "QaoGwzVo2ifcx0cKSz3lMgRomgD3";
+const URL_WORKER_PUSH = "https://seguridad-envio-notifovacion.elpatiodelsabor-82.workers.dev/";
+
+function notificarPushDestinatario(targetUID, remitente, texto) {
+  var cdb = kfGetChatDb();
+  if (!targetUID || !cdb) return;
+  cdb.ref("usuarios/" + targetUID + "/fcmToken").once("value").then(function(snap) {
+    const token = snap.val();
+    if (!token) return;
+    fetch(URL_WORKER_PUSH, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        tipo: "chat",
+        token: token,
+        titulo: "\uD83D\uDCAC " + remitente,
+        mensaje: (texto && texto.length > 80) ? (texto.substring(0, 80) + "...") : (texto || "Nuevo mensaje"),
+        remitente: remitente,
+        emisorUID: firebase.auth().currentUser ? firebase.auth().currentUser.uid : ""
+      })
+    }).catch(function(err) {
+      console.warn("Error enviando push:", err);
+    });
+  }).catch(function(err) {
+    console.warn("Error leyendo fcmToken de Firebase:", err);
+  });
+}
+
+function sincronizarTokenAndroid(uid) {
+  if (!uid) return;
+  try {
+    let tk = null;
+    if (window.AndroidFCM && typeof window.AndroidFCM.getToken === "function") {
+      tk = window.AndroidFCM.getToken();
+    }
+    if (tk && tk.length > 10 && kfGetChatDb()) {
+      kfGetChatDb().ref("usuarios/" + uid).update({ fcmToken: tk });
+    }
+  } catch (e) {}
+}
+
+function sincronizarFotoPerfilChat() {
+  var foto = (window.perfilActivoKf && window.perfilActivoKf.avatar) ? window.perfilActivoKf.avatar : null;
+  if (!foto) return;
+  window.miFotoChat = foto;
+  var img = document.getElementById("img-mi-perfil");
+  if (img) img.src = foto;
+}
+
+(function() {
+  var _perfil = window.perfilActivoKf;
+  try {
+    Object.defineProperty(window, "perfilActivoKf", {
+      configurable: true,
+      get: function() { return _perfil; },
+      set: function(v) {
+        _perfil = v;
+        sincronizarFotoPerfilChat();
+        if (typeof window.kfActualizarBurbujaChat === "function") window.kfActualizarBurbujaChat();
+      }
+    });
+  } catch (e) {}
+  if (_perfil && _perfil.avatar) sincronizarFotoPerfilChat();
+})();
+
+function conectarChatConInicio() {
+  var cdb = kfGetChatDb();
+  const user = (cdb && typeof firebase !== "undefined" && firebase.auth) ? firebase.auth().currentUser : null;
+  if (cdb && user) {
+    if (!onlineListenerActive) {
+      onlineListenerActive = true;
+      cdb.ref("usuarios_online").on("value", function(snap) { usuariosOnlineGlobal = snap.val() || {}; });
+    }
+    if (typeof window.kfActualizarBurbujaChat === "function") window.kfActualizarBurbujaChat();
+    sincronizarTokenAndroid(user.uid);
+    cdb.ref("usuarios/" + user.uid).on("value", function(snap) {
+      const datos = snap.val() || {};
+      window.esVipUsuario = (datos.rango === "VIP" || datos.rango === "ADMIN");
+      window.miNombreChat = datos.nombre || user.displayName || "Usuario";
+      window.miFotoChat = (window.perfilActivoKf && window.perfilActivoKf.avatar) || datos.foto || user.photoURL || "https://www.w3schools.com/howto/img_avatar.png";
+      const imgPerfil = document.getElementById("img-mi-perfil");
+      if (imgPerfil) imgPerfil.src = window.miFotoChat;
+      sincronizarTokenAndroid(user.uid);
+      if (kfEsDueno() && modoChat === "global" && !refEscucha) {
+        cargarGlobal();
+      }
+      var refOnline = db.ref("usuarios_online/" + user.uid);
+      function latido() {
+        refOnline.set({
+          nombre: window.miNombreChat,
+          rango: datos.rango || "Usuario",
+          status: "online",
+          ts: firebase.database.ServerValue.TIMESTAMP
+        });
+      }
+      latido();
+      refOnline.onDisconnect().remove();
+      if (window._latidoPresencia) clearInterval(window._latidoPresencia);
+      window._latidoPresencia = setInterval(latido, 30000);
+    });
+    db.ref("contactos/" + user.uid).on("value", function(snap) {
+      let sumaPrivados = 0;
+      snap.forEach(function(contacto) { sumaPrivados += (contacto.val().n || 0); });
+      countP = sumaPrivados;
+      actualizarNotificaciones();
+    });
+  } else {
+    setTimeout(conectarChatConInicio, 1500);
+  }
+}
+setTimeout(conectarChatConInicio, 1000);
+
+function formatearHora(ts) {
+  if (!ts) return "";
+  const d = new Date(ts);
+  return d.getHours().toString().padStart(2, "0") + ":" + d.getMinutes().toString().padStart(2, "0");
+}
+
+function activarTab(n) {
+  const btns = document.querySelectorAll("#chat-kikeflix .tab-btn");
+  btns.forEach(function(b, i) { b.classList.toggle("tab-activa", i === n); });
+}
+
+function cerrarVentana() {
+  if (!ventana) return;
+  ventana.style.display = "none";
+  chatAbierto = false;
+  actualizarNotificaciones();
+}
+
+function abrirCerrarChat() {
+  if (!kfEsDueno() || !ventana) {
+    if (ventana) ventana.style.display = "none";
+    chatAbierto = false;
+    return;
+  }
+  if (ventana.style.display === "none" || ventana.style.display === "") {
+    ventana.style.display = "flex";
+    chatAbierto = true;
+    if (modoChat === "global") {
+      countG = 0;
+      if (!refEscucha) cargarGlobal();
+    }
+    setTimeout(function() { if (area) area.scrollTop = area.scrollHeight; }, 50);
+  } else {
+    ventana.style.display = "none";
+    chatAbierto = false;
+  }
+  if (bChat) bChat.classList.remove("notificar-vibrar");
+  actualizarNotificaciones();
+}
+
+function limpiarListenersSecundarios() {
+  if (refUsuarios) { try { refUsuarios.off(); } catch (e) {} refUsuarios = null; }
+  if (refContactosLista) { try { refContactosLista.off(); } catch (e) {} refContactosLista = null; }
+}
+
+function cargarGlobal() {
+  if (!kfEsDueno() || !area) return;
+  if (!kfGetChatDb()) { setTimeout(cargarGlobal, 1000); return; }
+  cancelarEnvio();
+  limpiarListenersSecundarios();
+  area.classList.remove("modo-borroso");
+  if (capaVipInterna) capaVipInterna.style.display = "none";
+  activarTab(0);
+  const uA = firebase.auth().currentUser;
+  if (!uA) {
+    area.innerHTML = "<div style='color:orange; text-align:center; padding:20px;'>Esperando sesion...</div>";
+    setTimeout(cargarGlobal, 2000);
+    return;
+  }
+  modoChat = "global";
+  const bImg = document.getElementById("btn-subir-img");
+  const bMic = document.getElementById("btn-mic");
+  if (bImg) bImg.style.display = "none";
+  if (bMic) bMic.style.display = "none";
+  countG = 0;
+  actualizarNotificaciones();
+  document.getElementById("chat-titulo").innerText = "GLOBAL";
+  area.innerHTML = "";
+  if (refEscucha) refEscucha.off();
+  refEscucha = db.ref("chat_comunidad").limitToLast(40);
+  refEscucha.on("child_added", function(snap) {
+    const m = snap.val();
+    if (!m) return;
+    if (modoChat !== "global") {
+      countG++;
+      actualizarNotificaciones();
+      return;
+    }
+    if (!chatAbierto) {
+      countG++;
+      actualizarNotificaciones();
+    }
+    if (area.innerHTML.indexOf("Esperando sesion") !== -1) area.innerHTML = "";
+    const esMio = m.uid === uA.uid;
+    const wrapper = document.createElement("div");
+    wrapper.className = "msg-wrapper " + (esMio ? "msg-wrapper-mio" : "msg-wrapper-otro");
+    const estiloVip = (m.rango === "VIP" || m.rango === "ADMIN") ? "border: 1px solid gold; box-shadow: 0 0 5px gold;" : "";
+    const iconoVip = (m.rango === "VIP" || m.rango === "ADMIN") ? "<span style='color:gold'>&#x2605;</span>" : "";
+    const nombreHtml = kfChatEscHtml(m.nombre || "Usuario");
+    const nombreJs = kfChatEscJs(m.nombre || "Usuario");
+    const uidJs = kfChatEscJs(m.uid || "");
+    const fotoSafe = kfChatEscHtml(m.foto || "https://www.w3schools.com/howto/img_avatar.png");
+    wrapper.innerHTML =
+      (!esMio ? "<img src=\"" + fotoSafe + "\" class=\"img-chat\">" : "") +
+      "<div class=\"msg-box\">" +
+        "<span class=\"msg-name\" onclick=\"cargarPrivado('" + uidJs + "','" + nombreJs + "')\">" +
+          nombreHtml + " " + iconoVip +
+        "</span>" +
+        "<div class=\"msg-text " + (esMio ? "msg-mio" : "msg-recibido") + "\" style=\"" + estiloVip + " position:relative; padding-bottom:15px; min-width:80px;\">" +
+          (m.texto || "") +
+          "<span style=\"font-size:9px; opacity:0.6; position:absolute; bottom:2px; right:8px;\">" + formatearHora(m.timestamp) + "</span>" +
+        "</div>" +
+      "</div>";
+    area.appendChild(wrapper);
+    area.scrollTop = area.scrollHeight;
+  }, function(error) {
+    console.error("Error de Firebase:", error);
+    area.innerHTML = "<div style='color:red; text-align:center; padding:20px;'>Error al leer mensajes.</div>";
+  });
+}
+
+function verUsuarios() {
+  if (!kfEsDueno() || !area) return;
+  limpiarListenersSecundarios();
+  const bImg = document.getElementById("btn-subir-img");
+  const bMic = document.getElementById("btn-mic");
+  if (bImg) bImg.style.display = "none";
+  if (bMic) bMic.style.display = "none";
+  activarTab(2);
+  modoChat = "usuarios";
+  document.getElementById("chat-titulo").innerText = "DIRECTORIO DE USUARIOS";
+  if (modalVIP) modalVIP.style.display = "none";
+  if (capaVipInterna) capaVipInterna.style.display = "none";
+  area.classList.remove("modo-borroso");
+  if (refEscucha) { refEscucha.off(); refEscucha = null; }
+  usuariosVisibles = USUARIOS_POR_PAGINA;
+
+  area.innerHTML =
+    "<div style=\"position:sticky; top:0; margin:-15px -15px 10px -15px; padding:10px 15px; background:#001529; border-bottom:1px solid rgba(0,229,255,0.2); z-index:5;\">" +
+      "<div style=\"position:relative;\">" +
+        "<input id=\"kf-buscar-usuario\" type=\"text\" placeholder=\"Buscar usuario...\" autocomplete=\"off\" style=\"width:100%; box-sizing:border-box; background:#001d3d; border:1px solid rgba(0,229,255,0.3); color:#fff; padding:8px 34px 8px 12px; border-radius:20px; outline:none; font-size:16px;\">" +
+        "<span id=\"kf-limpiar-buscar\" style=\"display:none; position:absolute; right:12px; top:50%; transform:translateY(-50%); cursor:pointer; color:#00e5ff; font-size:18px; font-weight:bold; line-height:1;\">&times;</span>" +
+      "</div>" +
+    "</div>" +
+    "<div id=\"kf-lista-usuarios\"></div>";
+
+  const input = document.getElementById("kf-buscar-usuario");
+  const btnLimpiar = document.getElementById("kf-limpiar-buscar");
+  if (input) input.addEventListener("input", function() {
+    if (btnLimpiar) btnLimpiar.style.display = this.value ? "block" : "none";
+    usuariosVisibles = USUARIOS_POR_PAGINA;
+    pintarUsuarios(this.value);
+  });
+  if (btnLimpiar) btnLimpiar.addEventListener("click", function() {
+    input.value = "";
+    btnLimpiar.style.display = "none";
+    usuariosVisibles = USUARIOS_POR_PAGINA;
+    pintarUsuarios("");
+    input.focus();
+  });
+
+  refUsuarios = db.ref("usuarios");
+  refUsuarios.on("value", function(snap) {
+    if (modoChat !== "usuarios") return;
+    ultimaListaUsuarios = snap.val() || {};
+    const val = (document.getElementById("kf-buscar-usuario") || {}).value || "";
+    pintarUsuarios(val);
+  });
+}
+
+function pintarUsuarios(filtro) {
+  const cont = document.getElementById("kf-lista-usuarios");
+  if (!cont) return;
+  const q = (filtro || "").trim().toLowerCase();
+  const lista = ultimaListaUsuarios;
+  const miUid = firebase.auth().currentUser ? firebase.auth().currentUser.uid : null;
+
+  let uids = [];
+  for (let uid in lista) {
+    if (uid === miUid) continue;
+    const nombre = (lista[uid].nombre || "").toString();
+    if (q && nombre.toLowerCase().indexOf(q) === -1) continue;
+    uids.push(uid);
+  }
+  uids.sort(function(a, b) {
+    return (lista[a].nombre || "").localeCompare((lista[b].nombre || ""), "es", { sensitivity: "base" });
+  });
+
+  const total = uids.length;
+  if (total === 0) {
+    cont.innerHTML = "<div style=\"color:#888; text-align:center; padding:20px; font-size:13px;\">" + (q ? "Sin resultados para \"" + kfChatEscHtml(q) + "\"" : "No hay usuarios.") + "</div>";
+    return;
+  }
+
+  const visibles = uids.slice(0, usuariosVisibles);
+  let html = "";
+  visibles.forEach(function(uid) {
+    const u = lista[uid];
+    const nombre = (u.nombre || "").toString();
+    let color = "punto-gris";
+    if (usuariosOnlineGlobal[uid]) color = (usuariosOnlineGlobal[uid].rango === "VIP") ? "neon-verde" : "neon-rojo";
+    const nombreHtml = kfChatEscHtml(nombre);
+    const nombreJs = kfChatEscJs(nombre);
+    const uidJs = kfChatEscJs(uid);
+    const fotoSafe = kfChatEscHtml(u.foto || "https://www.w3schools.com/howto/img_avatar.png");
+    html += "<div onclick=\"cargarPrivado('" + uidJs + "','" + nombreJs + "')\" style=\"display:flex; align-items:center; gap:10px; padding:10px; cursor:pointer; color:white; border-bottom:1px solid rgba(255,255,255,0.05);\"><div style=\"position:relative; width:30px; height:30px; flex-shrink:0;\"><img src=\"" + fotoSafe + "\" style=\"width:100%; height:100%; border-radius:50%; object-fit:cover;\"><span class=\"punto-status " + color + "\"></span></div><span>" + nombreHtml + "</span></div>";
+  });
+
+  if (usuariosVisibles < total) {
+    const restantes = total - usuariosVisibles;
+    html += "<div id=\"kf-ver-mas\" style=\"text-align:center; padding:12px; margin:6px; cursor:pointer; color:#00e5ff; border:1px solid rgba(0,229,255,0.3); border-radius:20px; font-size:13px;\">Ver mas (" + restantes + " restantes)</div>";
+  } else {
+    html += "<div style=\"text-align:center; padding:10px; color:#555; font-size:11px;\">" + total + " usuario(s)</div>";
+  }
+  cont.innerHTML = html;
+
+  const verMas = document.getElementById("kf-ver-mas");
+  if (verMas) verMas.addEventListener("click", function() {
+    usuariosVisibles += USUARIOS_POR_PAGINA;
+    pintarUsuarios((document.getElementById("kf-buscar-usuario") || {}).value || "");
+  });
+}
+
+function cargarPrivado(uid, nombre) {
+  if (!kfEsDueno() || !area) return;
+  limpiarListenersSecundarios();
+  const bImg = document.getElementById("btn-subir-img");
+  const bMic = document.getElementById("btn-mic");
+  if (bImg) bImg.style.display = "flex";
+  if (bMic) bMic.style.display = "flex";
+  const uA = firebase.auth().currentUser;
+  if (!uA) return;
+  activarTab(1);
+  modoChat = "privado";
+  destinoUID = uid;
+  document.getElementById("chat-titulo").innerText = "CHAT CON: " + nombre;
+  const puedeLeer = (kfEsVipChat() || uid === UID_KIKEFLIX);
+  if (!puedeLeer) {
+    area.classList.add("modo-borroso");
+    if (capaVipInterna) capaVipInterna.style.display = "block";
+  } else {
+    area.classList.remove("modo-borroso");
+    if (capaVipInterna) capaVipInterna.style.display = "none";
+    db.ref("contactos/" + uA.uid + "/" + uid).update({ n: 0 });
+  }
+  if (refEscucha) refEscucha.off();
+  area.innerHTML = "";
+  const cID = uA.uid < uid ? uA.uid + "_" + uid : uid + "_" + uA.uid;
+  refEscucha = db.ref("chats_directos/" + cID).limitToLast(30);
+  refEscucha.on("child_added", function(snap) {
+    if (modoChat !== "privado") return;
+    const m = snap.val();
+    if (!m) return;
+    const esMio = m.emisorUID === uA.uid;
+    if (!esMio && puedeLeer && destinoUID === uid) {
+      db.ref("contactos/" + uA.uid + "/" + uid).update({ n: 0 });
+    }
+    const wrapper = document.createElement("div");
+    wrapper.className = "msg-wrapper " + (esMio ? "msg-wrapper-mio" : "msg-wrapper-otro");
+    const nombreHtml = esMio ? "Tu" : kfChatEscHtml(nombre);
+    wrapper.innerHTML =
+      "<div class=\"msg-box\">" +
+        "<span class=\"msg-name\" style=\"font-size:11px; font-weight:bold; margin-bottom:2px;\">" + nombreHtml + " " + (m.rango === "VIP" ? "<span style='color:gold'>&#x2605;</span>" : "") + "</span>" +
+        "<div class=\"msg-text " + (esMio ? "msg-mio" : "msg-recibido") + "\" style=\"position:relative; padding-bottom:15px; min-width:80px;\">" +
+          (m.texto || "") +
+          "<span style=\"font-size:9px; opacity:0.6; position:absolute; bottom:2px; right:8px;\">" + formatearHora(m.timestamp) + "</span>" +
+        "</div>" +
+      "</div>";
+    area.appendChild(wrapper);
+    area.scrollTop = area.scrollHeight;
+  });
+}
+
+function mostrarListaPrivados() {
+  if (!kfEsDueno() || !area) return;
+  limpiarListenersSecundarios();
+  const uA = firebase.auth().currentUser;
+  if (!uA) return;
+  const bImg = document.getElementById("btn-subir-img");
+  const bMic = document.getElementById("btn-mic");
+  if (bImg) bImg.style.display = "none";
+  if (bMic) bMic.style.display = "none";
+  activarTab(1);
+  modoChat = "lista";
+  document.getElementById("chat-titulo").innerText = "MIS PRIVADOS";
+  if (refEscucha) { refEscucha.off(); refEscucha = null; }
+  if (!kfEsVipChat()) {
+    area.classList.add("modo-borroso");
+    if (capaVipInterna) capaVipInterna.style.display = "block";
+  } else {
+    area.classList.remove("modo-borroso");
+    if (capaVipInterna) capaVipInterna.style.display = "none";
+  }
+  refContactosLista = db.ref("contactos/" + uA.uid);
+  refContactosLista.on("value", function(snap) {
+    if (modoChat !== "lista") return;
+    area.innerHTML = "";
+    snap.forEach(function(c) {
+      const u = c.val() || {};
+      let colB = "punto-gris";
+      if (usuariosOnlineGlobal[c.key]) colB = (usuariosOnlineGlobal[c.key].rango === "VIP") ? "neon-verde" : "neon-rojo";
+      let bMsg = (u.n && u.n > 0) ? "<span style=\"background:red; color:white; border-radius:50%; padding:2px 7px; font-size:11px; margin-left:auto; font-weight:bold; box-shadow: 0 0 5px red;\">" + u.n + "</span>" : "";
+      const nombreHtml = kfChatEscHtml(u.nombre || "Usuario");
+      const nombreJs = kfChatEscJs(u.nombre || "Usuario");
+      const keyJs = kfChatEscJs(c.key);
+      const fotoSafe = kfChatEscHtml(u.foto || "https://www.w3schools.com/howto/img_avatar.png");
+      const divContacto = document.createElement("div");
+      divContacto.style.cssText = "display:flex; align-items:center; gap:10px; padding:10px; color:white; border-bottom:1px solid rgba(255,255,255,0.05);";
+      divContacto.innerHTML =
+        "<div onclick=\"abrirChatYLimpiar('" + keyJs + "','" + nombreJs + "')\" style=\"display:flex; align-items:center; gap:10px; flex:1; cursor:pointer;\">" +
+          "<div style=\"position:relative; width:35px; height:35px; flex-shrink:0;\">" +
+            "<img src=\"" + fotoSafe + "\" style=\"width:100%; height:100%; border-radius:50%; object-fit:cover;\">" +
+            "<span class=\"punto-status " + colB + "\"></span>" +
+          "</div>" +
+          "<span style=\"font-weight:bold; font-size:14px;\">" + nombreHtml + "</span>" +
+          bMsg +
+        "</div>" +
+        "<span onclick=\"confirmarEliminarChat('" + keyJs + "')\" style=\"cursor:pointer; color:#ff4d4d; font-size:22px; padding:0 10px; font-weight:bold; opacity:0.7;\">&times;</span>";
+      area.appendChild(divContacto);
+    });
+  });
+}
+
+function abrirChatYLimpiar(id, nombre) {
+  const u = firebase.auth().currentUser;
+  if (!u) return;
+  db.ref("contactos/" + u.uid + "/" + id).update({ n: 0 });
+  cargarPrivado(id, nombre);
+}
+
+function enviar() {
+  const input = document.getElementById("input-chat");
+  if (!input) return;
+  const t = input.value.trim();
+  const u = firebase.auth().currentUser;
+  if (!t || !u) return;
+  const nombreEnviar = window.miNombreChat || u.displayName || "Usuario";
+  const fotoEnviar = window.miFotoChat || u.photoURL || "https://www.w3schools.com/howto/img_avatar.png";
+  const soyVip = kfEsVipChat();
+  const mD = {
+    nombre: nombreEnviar,
+    foto: fotoEnviar,
+    texto: kfChatEscHtml(t),
+    uid: u.uid,
+    emisorUID: u.uid,
+    timestamp: firebase.database.ServerValue.TIMESTAMP,
+    rango: soyVip ? "VIP" : "Usuario"
+  };
+  if (modoChat === "global") {
+    db.ref("chat_comunidad").push(mD);
+  } else if (modoChat === "privado" && (soyVip || destinoUID === UID_KIKEFLIX)) {
+    const id = u.uid < destinoUID ? u.uid + "_" + destinoUID : destinoUID + "_" + u.uid;
+    const targetUID = destinoUID;
+    db.ref("chats_directos/" + id).push(mD).then(function() {
+      db.ref("contactos/" + targetUID + "/" + u.uid).update({ nombre: nombreEnviar, foto: fotoEnviar, ultimaVez: firebase.database.ServerValue.TIMESTAMP });
+      db.ref("contactos/" + u.uid + "/" + targetUID).update({ nombre: document.getElementById("chat-titulo").innerText.replace("CHAT CON: ", ""), ultimaVez: firebase.database.ServerValue.TIMESTAMP });
+      db.ref("contactos/" + targetUID + "/" + u.uid + "/n").transaction(function(cv) { return (cv || 0) + 1; });
+    });
+    notificarPushDestinatario(targetUID, nombreEnviar, t);
+  }
+  input.value = "";
+}
+
+var inputChatEl = document.getElementById("input-chat");
+if (inputChatEl) {
+  inputChatEl.onkeypress = function(e) { if (e.key === "Enter") enviar(); };
+}
+
+let ultimoCountP = 0;
+function actualizarNotificaciones() {
+  const bG = document.getElementById("notif-global");
+  const bP = document.getElementById("notif-privado");
+  const bT = document.getElementById("notif-total");
+  if (bG) { bG.innerText = countG; bG.style.display = (countG > 0) ? "flex" : "none"; }
+  if (bP) { bP.innerText = countP; bP.style.display = (countP > 0) ? "flex" : "none"; }
+  if (bT) {
+    if (countP > 0 && kfEsDueno()) {
+      bT.innerText = countP;
+      bT.style.display = "flex";
+      if (countP > ultimoCountP && sonido) {
+        try { sonido.currentTime = 0; sonido.play().catch(function() {}); } catch (e) {}
+      }
+      if (!chatAbierto && bChat) bChat.classList.add("notificar-vibrar");
+    } else {
+      bT.style.display = "none";
+      if (bChat) bChat.classList.remove("notificar-vibrar");
+    }
+    ultimoCountP = countP;
+  }
+}
+
+function toggleEmojiPicker() {
+  const contenedor = document.getElementById("contenedor-emojis");
+  if (contenedor) contenedor.style.display = (contenedor.style.display === "none" || contenedor.style.display === "") ? "grid" : "none";
+}
+
+function insertarEmoji(emoji) {
+  const inputMsg = document.getElementById("input-chat");
+  if (inputMsg) {
+    inputMsg.value += emoji;
+    inputMsg.focus();
+    const contenedor = document.getElementById("contenedor-emojis");
+    if (contenedor) contenedor.style.display = "none";
+  }
+}
+
+var inputArchivoEl = document.getElementById("input-archivo");
+if (inputArchivoEl) {
+  inputArchivoEl.addEventListener("change", function(e) {
+    const archivo = e.target.files[0];
+    if (archivo) {
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d");
+          const maxAncho = 600;
+          let ancho = img.width, alto = img.height;
+          if (ancho > maxAncho) { alto = (maxAncho / ancho) * alto; ancho = maxAncho; }
+          canvas.width = ancho;
+          canvas.height = alto;
+          ctx.drawImage(img, 0, 0, ancho, alto);
+          const fotoComprimida = canvas.toDataURL("image/jpeg", 0.6);
+          document.getElementById("img-preview").src = fotoComprimida;
+          document.getElementById("preview-container").style.display = "block";
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(archivo);
+    }
+  });
+}
+
+function cancelarEnvio() {
+  const pc = document.getElementById("preview-container");
+  const ia = document.getElementById("input-archivo");
+  if (pc) pc.style.display = "none";
+  if (ia) ia.value = "";
+}
+
+function confirmarEnvio() {
+  const imgPrev = document.getElementById("img-preview");
+  const src = imgPrev ? imgPrev.src : "";
+  const u = firebase.auth().currentUser;
+  if (!src || !u) return;
+  const nombreEnviar = window.miNombreChat || u.displayName || "Usuario";
+  const fotoEnviar = window.miFotoChat || u.photoURL || "https://www.w3schools.com/howto/img_avatar.png";
+  const soyVip = kfEsVipChat();
+  const mD = {
+    nombre: nombreEnviar,
+    foto: fotoEnviar,
+    texto: "<img src=\"" + src + "\" style=\"max-width:100%; border-radius:10px; display:block; margin:5px 0;\">",
+    uid: u.uid,
+    emisorUID: u.uid,
+    timestamp: firebase.database.ServerValue.TIMESTAMP,
+    rango: soyVip ? "VIP" : "Usuario"
+  };
+  if (modoChat === "global") {
+    db.ref("chat_comunidad").push(mD);
+  } else if (modoChat === "privado" && (soyVip || destinoUID === UID_KIKEFLIX)) {
+    const id = u.uid < destinoUID ? u.uid + "_" + destinoUID : destinoUID + "_" + u.uid;
+    const targetUID = destinoUID;
+    db.ref("chats_directos/" + id).push(mD);
+    const refReceptor = db.ref("contactos/" + targetUID + "/" + u.uid);
+    refReceptor.update({ ultimoMsg: "\uD83D\uDCF7 Imagen", t: firebase.database.ServerValue.TIMESTAMP });
+    refReceptor.child("n").transaction(function(current) { return (current || 0) + 1; });
+    notificarPushDestinatario(targetUID, nombreEnviar, "\uD83D\uDCF7 Te envi\u00F3 una foto");
+  }
+  cancelarEnvio();
+}
+
+let mR, frA = [];
+const bM = document.getElementById("btn-mic");
+async function iniciarGrabacion(e) {
+  if (e) e.preventDefault();
+  if (!navigator.mediaDevices || typeof MediaRecorder === "undefined") {
+    if (typeof window.kfAlert === "function") window.kfAlert("Tu navegador no soporta grabaci\u00F3n de audio.");
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { autoGainControl: true } });
+    mR = new MediaRecorder(stream);
+    frA = [];
+    mR.ondataavailable = function(ev) { if (ev.data && ev.data.size > 0) frA.push(ev.data); };
+    mR.onstop = function() {
+      const mime = (mR && mR.mimeType) ? mR.mimeType : "audio/mp4";
+      const blob = new Blob(frA, { type: mime });
+      const reader = new FileReader();
+      reader.onload = function(re) { enviarAudioFirebase(re.target.result); };
+      reader.readAsDataURL(blob);
+      stream.getTracks().forEach(function(track) { track.stop(); });
+    };
+    mR.start();
+    if (bM) bM.style.color = "#ff073a";
+  } catch (err) {
+    console.log(err);
+  }
+}
+function terminarGrabacion() {
+  if (mR && mR.state === "recording") {
+    mR.stop();
+    if (bM) bM.style.color = "#00e5ff";
+  }
+}
+if (bM) {
+  if ("ontouchstart" in window) {
+    bM.addEventListener("touchstart", iniciarGrabacion, { passive: false });
+    bM.addEventListener("touchend", terminarGrabacion);
+    bM.addEventListener("touchcancel", terminarGrabacion);
+  } else {
+    bM.addEventListener("mousedown", iniciarGrabacion);
+    bM.addEventListener("mouseup", terminarGrabacion);
+  }
+}
+
+function enviarAudioFirebase(aB64) {
+  const u = firebase.auth().currentUser;
+  if (!u || !aB64) return;
+  const nombreEnviar = window.miNombreChat || u.displayName || "Usuario";
+  const fotoEnviar = window.miFotoChat || u.photoURL || "https://www.w3schools.com/howto/img_avatar.png";
+  const soyVip = kfEsVipChat();
+  const mD = {
+    nombre: nombreEnviar,
+    foto: fotoEnviar,
+    texto: "<audio controls playsinline src=\"" + aB64 + "\" style=\"width:200px; height:30px;\"></audio>",
+    uid: u.uid,
+    emisorUID: u.uid,
+    timestamp: firebase.database.ServerValue.TIMESTAMP,
+    rango: soyVip ? "VIP" : "Usuario"
+  };
+  if (modoChat === "global") {
+    db.ref("chat_comunidad").push(mD);
+  } else if (modoChat === "privado" && (soyVip || destinoUID === UID_KIKEFLIX)) {
+    const id = u.uid < destinoUID ? u.uid + "_" + destinoUID : destinoUID + "_" + u.uid;
+    const targetUID = destinoUID;
+    db.ref("chats_directos/" + id).push(mD);
+    const refReceptor = db.ref("contactos/" + targetUID + "/" + u.uid);
+    refReceptor.update({ ultimoMsg: "\uD83D\uDD0A Mensaje de voz", t: firebase.database.ServerValue.TIMESTAMP });
+    refReceptor.child("n").transaction(function(current) { return (current || 0) + 1; });
+    notificarPushDestinatario(targetUID, nombreEnviar, "\uD83D\uDD0A Te envi\u00F3 un audio");
+  }
+}
+
+if (area) {
+  const vigilanteScroll = new MutationObserver(function() { area.scrollTop = area.scrollHeight; });
+  vigilanteScroll.observe(area, { childList: true });
+}
+
+function actualizarBurbujaVip() {
+  const fondoBurbuja = document.getElementById("path-burbuja");
+  const contenedorChat = document.getElementById("chat-kikeflix");
+  const contenedorFoto = document.getElementById("mi-foto-status");
+  const puntoStatus = document.getElementById("punto-mi-perfil");
+  if (contenedorFoto) contenedorFoto.style.display = "flex";
+  if (!fondoBurbuja) return;
+  if (kfEsVipChat()) {
+    fondoBurbuja.setAttribute("stroke", "#bc13fe");
+    fondoBurbuja.style.filter = "drop-shadow(0 0 5px #bc13fe)";
+    if (contenedorChat) { contenedorChat.style.border = "2px solid #bc13fe"; contenedorChat.style.boxShadow = "0 0 10px #bc13fe"; }
+    if (puntoStatus) puntoStatus.className = "punto-status punto-arriba neon-verde";
+  } else {
+    fondoBurbuja.setAttribute("stroke", "#00e5ff");
+    fondoBurbuja.style.filter = "none";
+    if (contenedorChat) { contenedorChat.style.border = "2px solid #00e5ff"; contenedorChat.style.boxShadow = "none"; }
+    if (puntoStatus) puntoStatus.className = "punto-status punto-arriba neon-rojo";
+  }
+}
+
+let estadoVipInterno = window.esVipUsuario;
+try {
+  Object.defineProperty(window, "esVipUsuario", {
+    configurable: true,
+    get: function() { return estadoVipInterno; },
+    set: function(nuevoValor) { estadoVipInterno = nuevoValor; actualizarBurbujaVip(); }
+  });
+} catch (e) {}
+actualizarBurbujaVip();
+
+function confirmarEliminarChat(contactoID) {
+  var preguntar = (typeof window.kfConfirm === "function")
+    ? window.kfConfirm("Quieres quitar esta conversaci\u00F3n de tu lista?")
+    : Promise.resolve(false);
+  preguntar.then(function(respuesta) {
+    if (respuesta) {
+      const miUID = firebase.auth().currentUser.uid;
+      db.ref("contactos/" + miUID + "/" + contactoID).remove().catch(function(err) {
+        console.error("Error al borrar:", err);
+        if (typeof window.kfAlert === "function") window.kfAlert("No se pudo borrar.");
+      });
+    }
+  });
+}
+
+/* ===== BURBUJA/VENTANA: solo para el perfil DUENO y oculta durante reproduccion ===== */
+window.kfActualizarBurbujaChat = function() {
+  var burbuja = document.getElementById("burbuja-chat");
+  var ventanaChat = document.getElementById("chat-kikeflix");
+  if (!burbuja) return;
+  var mostrar = kfEsDueno() && !kfPlayerAbierto();
+  burbuja.style.display = mostrar ? "flex" : "none";
+  if (!mostrar && ventanaChat) {
+    ventanaChat.style.display = "none";
+    chatAbierto = false;
+  }
+};
+
+/* ===== RED DE SEGURIDAD ===== */
+setInterval(function() {
+  var b = document.getElementById("burbuja-chat");
+  var v = document.getElementById("chat-kikeflix");
+  if (!kfEsDueno() || kfPlayerAbierto()) {
+    if (v && v.style.display !== "none") { v.style.display = "none"; chatAbierto = false; }
+    if (b && b.style.display !== "none") { b.style.display = "none"; }
+  } else if (b && b.style.display === "none") {
+    b.style.display = "flex";
+  }
+}, 1000);
+</script>
+</body></html>
