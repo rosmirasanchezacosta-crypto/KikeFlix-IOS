@@ -12163,6 +12163,26 @@ setInterval(function() {
   }, 1500);
 })();
 </script>
-
+<style id="kf-hide-chat-players">
+body:has(#seccion-vip:not([hidden])) #burbuja-chat,
+body:has(#seccion-vip:not([hidden])) #chat-kikeflix,
+body:has(#seccion-1:not([hidden])) #burbuja-chat,
+body:has(#seccion-1:not([hidden])) #chat-kikeflix,
+body:has(#seccion-2:not([hidden])) #burbuja-chat,
+body:has(#seccion-2:not([hidden])) #chat-kikeflix,
+body:has(#seccion-3:not([hidden])) #burbuja-chat,
+body:has(#seccion-3:not([hidden])) #chat-kikeflix,
+body.tv-vip-fs-on #burbuja-chat,
+body.tv-vip-fs-on #chat-kikeflix,
+body.tv-18-fs-on #burbuja-chat,
+body.tv-18-fs-on #chat-kikeflix,
+body.tv-music-fs-on #burbuja-chat,
+body.tv-music-fs-on #chat-kikeflix,
+body:has(#seccion-3.tv-ch-fs-on) #burbuja-chat,
+body:has(#seccion-3.tv-ch-fs-on) #chat-kikeflix {
+  display: none !important;
+  pointer-events: none !important;
+}
+</style>
 
 </body></html>
