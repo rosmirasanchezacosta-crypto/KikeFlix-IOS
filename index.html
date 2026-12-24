@@ -12225,5 +12225,118 @@ body:has(#seccion-3.tv-ch-fs-on) #chat-kikeflix {
   silenciarYoutubeSiNoCorresponde();
 })();
 </script>
+  <style id="kf-mobile-order-ios">
+@media (max-width: 768px) {
+  #seccion-vip:not([hidden]),
+  #seccion-1:not([hidden]),
+  #seccion-2:not([hidden]),
+  #seccion-3:not([hidden]):not(.tv-ch-fs-on) {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    padding: 8px 10px 24px !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  #seccion-vip:not([hidden]) .tv-vip-toolbar,
+  #seccion-vip:not([hidden]) .tv-vip-layout,
+  #seccion-1:not([hidden]) .tv-18-toolbar,
+  #seccion-1:not([hidden]) .tv-18-layout,
+  #seccion-2:not([hidden]) .tv-music-toolbar,
+  #seccion-2:not([hidden]) .tv-music-layout,
+  #seccion-3:not([hidden]):not(.tv-ch-fs-on) .tv-ch-toolbar,
+  #seccion-3:not([hidden]):not(.tv-ch-fs-on) .tv-ch-workspace {
+    display: contents !important;
+  }
+
+  /* 1. Reproductor arriba */
+  #seccion-vip:not([hidden]) .tv-vip-player-col,
+  #seccion-1:not([hidden]) .tv-18-player-col,
+  #seccion-2:not([hidden]) .tv-music-player-col,
+  #seccion-3:not([hidden]):not(.tv-ch-fs-on) .tv-ch-player-pane {
+    order: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* 2. Buscador */
+  #seccion-vip:not([hidden]) .tv-vip-tools,
+  #seccion-1:not([hidden]) .tv-18-tools,
+  #seccion-2:not([hidden]) .tv-music-tools,
+  #seccion-3:not([hidden]):not(.tv-ch-fs-on) .tv-ch-tools-right {
+    order: 2 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  #seccion-vip:not([hidden]) #tv-vip-search,
+  #seccion-1:not([hidden]) #tv-18-search,
+  #seccion-2:not([hidden]) #tv-music-search,
+  #seccion-3:not([hidden]) .tv-ch-search-wrap,
+  #seccion-3:not([hidden]) #tv-ch-search-input {
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 3. Categorías */
+  #seccion-vip:not([hidden]) #tv-vip-cats,
+  #seccion-1:not([hidden]) #tv-18-cats,
+  #seccion-2:not([hidden]) #tv-music-cats,
+  #seccion-3:not([hidden]):not(.tv-ch-fs-on) #tv-ch-cats {
+    order: 3 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    box-sizing: border-box !important;
+  }
+  #seccion-vip:not([hidden]) #tv-vip-cats::-webkit-scrollbar,
+  #seccion-1:not([hidden]) #tv-18-cats::-webkit-scrollbar,
+  #seccion-2:not([hidden]) #tv-music-cats::-webkit-scrollbar,
+  #seccion-3:not([hidden]) #tv-ch-cats::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  /* 4. Lista de canales */
+  #seccion-vip:not([hidden]) .tv-vip-list-col,
+  #seccion-1:not([hidden]) .tv-18-list-col,
+  #seccion-2:not([hidden]) .tv-music-list-col,
+  #seccion-3:not([hidden]):not(.tv-ch-fs-on) .tv-ch-guide-pane {
+    order: 4 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-height: 55vh !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Título/cabecera del módulo abajo para no empujar el reproductor */
+  #seccion-vip:not([hidden]) .tv-vip-brand,
+  #seccion-1:not([hidden]) .tv-18-brand,
+  #seccion-2:not([hidden]) .tv-music-brand,
+  #seccion-3:not([hidden]):not(.tv-ch-fs-on) .tv-ch-title-wrap {
+    order: 5 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  /* Etiquetas flotantes VIP y +18 sin estirarse */
+  #seccion-vip .tv-vip-hud {
+    left: auto !important;
+    right: 6px !important;
+    width: fit-content !important;
+  }
+  #seccion-1 .tv-18-hud {
+    right: auto !important;
+    left: 6px !important;
+    width: fit-content !important;
+  }
+}
+</style>
 </body>
 </html>
