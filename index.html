@@ -13045,5 +13045,186 @@ body.kf-cat-open #kf-promo-menu {
   setTimeout(decorarTodas, 1500);
 })();
 </script>
+  <style id="kf-modal-mobile-compact">
+@media (max-width: 760px) {
+  .modal .box {
+    padding: 14px 12px !important;
+  }
+  .modal .detail {
+    display: grid !important;
+    grid-template-columns: 96px minmax(0, 1fr) !important;
+    column-gap: 12px !important;
+    row-gap: 6px !important;
+    align-items: start !important;
+    padding: 4px 0 8px !important;
+  }
+  .modal .detail > #mimg {
+    grid-column: 1 !important;
+    grid-row: 1 / span 3 !important;
+    width: 96px !important;
+    height: auto !important;
+    aspect-ratio: 2 / 3 !important;
+    object-fit: cover !important;
+    border-radius: 10px !important;
+    margin: 0 !important;
+  }
+  .modal .detail > div {
+    display: contents !important;
+  }
+  .modal .detail .eyebrow {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    margin: 0 !important;
+    padding-right: 34px !important;
+  }
+  .modal .detail #mtitle {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    margin: 0 !important;
+    padding-right: 30px !important;
+    font-size: 18px !important;
+    line-height: 1.2 !important;
+  }
+  .modal .detail #mmeta {
+    grid-column: 2 !important;
+    grid-row: 3 !important;
+    margin: 2px 0 0 !important;
+    gap: 5px !important;
+  }
+  .modal .detail #mmeta .badge {
+    font-size: 10.5px !important;
+    padding: 3px 7px !important;
+  }
+  .modal .detail #mdesc {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    margin: 8px 0 0 !important;
+    font-size: 13px !important;
+    line-height: 1.48 !important;
+    color: #cbd5e1 !important;
+  }
+  .modal .detail #mdesc.kf-desc-clamped {
+    display: -webkit-box !important;
+    -webkit-line-clamp: 4 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+  }
+  .kf-desc-toggle {
+    grid-column: 1 / -1 !important;
+    justify-self: start !important;
+    margin: 2px 0 2px !important;
+    padding: 3px 10px !important;
+    border: 1px solid rgba(56, 189, 248, 0.45) !important;
+    border-radius: 999px !important;
+    background: rgba(14, 165, 233, 0.14) !important;
+    color: #7dd3fc !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+  }
+  .modal .detail #mactions {
+    grid-column: 1 / -1 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    margin-top: 8px !important;
+    width: 100% !important;
+  }
+  .modal .detail #mactions .btn {
+    flex: 1 1 calc(50% - 4px) !important;
+    justify-content: center !important;
+    text-align: center !important;
+    padding: 10px 10px !important;
+    font-size: 13px !important;
+    margin: 0 !important;
+  }
+}
+@media (min-width: 761px) {
+  .kf-desc-toggle {
+    display: none !important;
+  }
+}
+</style>
+<script id="kf-modal-desc-toggle">
+(function(){
+  if (window.__kfModalDescMobileInit) return;
+  window.__kfModalDescMobileInit = true;
+
+  var desc = document.getElementById("mdesc");
+  var modal = document.getElementById("modal");
+  if (!desc || !modal) return;
+
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "kf-desc-toggle";
+  btn.textContent = "Leer más +";
+  btn.style.display = "none";
+  desc.parentNode.insertBefore(btn, desc.nextSibling);
+
+  var expanded = false;
+
+  function actualizarBoton() {
+    if (window.innerWidth > 760 || !modal.classList.contains("open")) {
+      desc.classList.remove("kf-desc-clamped");
+      btn.style.display = "none";
+      return;
+    }
+    var txt = (desc.textContent || "").trim();
+    if (!txt) {
+      desc.classList.remove("kf-desc-clamped");
+      btn.style.display = "none";
+      return;
+    }
+    desc.classList.add("kf-desc-clamped");
+    var overflow = desc.scrollHeight > desc.clientHeight + 4;
+    if (!overflow) {
+      desc.classList.remove("kf-desc-clamped");
+      btn.style.display = "none";
+      return;
+    }
+    if (expanded) {
+      desc.classList.remove("kf-desc-clamped");
+      btn.textContent = "Leer menos −";
+    } else {
+      desc.classList.add("kf-desc-clamped");
+      btn.textContent = "Leer más +";
+    }
+    btn.style.display = "inline-flex";
+  }
+
+  btn.addEventListener("click", function(ev){
+    ev.preventDefault();
+    ev.stopPropagation();
+    expanded = !expanded;
+    if (expanded) {
+      desc.classList.remove("kf-desc-clamped");
+      btn.textContent = "Leer menos −";
+    } else {
+      desc.classList.add("kf-desc-clamped");
+      btn.textContent = "Leer más +";
+    }
+  });
+
+  var obsModal = new MutationObserver(function(){
+    if (modal.classList.contains("open")) {
+      expanded = false;
+      setTimeout(actualizarBoton, 40);
+      setTimeout(actualizarBoton, 180);
+    }
+  });
+  obsModal.observe(modal, { attributes: true, attributeFilter: ["class"] });
+
+  var obsDesc = new MutationObserver(function(){
+    if (modal.classList.contains("open")) {
+      expanded = false;
+      setTimeout(actualizarBoton, 20);
+    }
+  });
+  obsDesc.observe(desc, { childList: true, characterData: true, subtree: true });
+
+  window.addEventListener("resize", actualizarBoton);
+})();
+</script>
 </body>
 </html>
