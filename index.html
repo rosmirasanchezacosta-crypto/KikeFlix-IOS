@@ -12184,5 +12184,50 @@ body:has(#seccion-3.tv-ch-fs-on) #chat-kikeflix {
   pointer-events: none !important;
 }
 </style>
+<script id="kf-stop-hidden-music">
+(function(){
+  if (window._kfHiddenMusicGuard) return;
+  window._kfHiddenMusicGuard = true;
 
+  function musicaOculta() {
+    var s2 = document.getElementById('seccion-2');
+    return !s2 || s2.hasAttribute('hidden') || s2.hidden;
+  }
+
+  function peliAbierta() {
+    var ps = document.getElementById('player-screen');
+    return !!(ps && !ps.hasAttribute('hidden') && !ps.hidden);
+  }
+
+  function silenciarYoutubeSiNoCorresponde() {
+    if (!musicaOculta() && !peliAbierta()) return;
+    var ifr = document.getElementById('tv-music-iframe');
+    if (ifr) {
+      var src = ifr.getAttribute('src') || '';
+      if (src && src !== 'about:blank') {
+        try { ifr.setAttribute('src', 'about:blank'); } catch (e) {}
+      }
+    }
+    if (peliAbierta()) {
+      var a = document.getElementById('tv-music-audio');
+      if (a && !a.paused) {
+        try { a.pause(); } catch (e) {}
+      }
+    }
+  }
+
+  if (typeof window.MutationObserver === 'function') {
+    var mo = new MutationObserver(silenciarYoutubeSiNoCorresponde);
+    var s2 = document.getElementById('seccion-2');
+    var ps = document.getElementById('player-screen');
+    var ifr = document.getElementById('tv-music-iframe');
+    if (s2) mo.observe(s2, { attributes: true, attributeFilter: ['hidden'] });
+    if (ps) mo.observe(ps, { attributes: true, attributeFilter: ['hidden'] });
+    if (ifr) mo.observe(ifr, { attributes: true, attributeFilter: ['src'] });
+  }
+
+  setInterval(silenciarYoutubeSiNoCorresponde, 800);
+  silenciarYoutubeSiNoCorresponde();
+})();
+</script>
 </body></html>
