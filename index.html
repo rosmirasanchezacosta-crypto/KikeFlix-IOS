@@ -3606,7 +3606,7 @@ KikeFlix TV no aloja archivos propios; únicamente indexa enlaces a contenidos d
 
       <div class="tv-ch-pane-actions">
         <button type="button" class="tv-ch-pane-btn primary" id="tv-ch-btn-full">⛶ Pantalla completa</button>
-        <button type="button" class="tv-ch-pane-btn" id="tv-ch-btn-alt">⇄ Modo: TV Directo</button>
+        <button type="button" class="tv-ch-pane-btn" id="tv-ch-btn-alt">⇄ TV Directo</button>
         <button type="button" class="tv-ch-pane-btn danger" id="tv-ch-btn-stop">⏹ Detener</button>
       </div>
 
@@ -3620,7 +3620,7 @@ KikeFlix TV no aloja archivos propios; únicamente indexa enlaces a contenidos d
         <div class="tv-ch-fs-btns">
           <button type="button" class="tv-ch-fs-btn" id="tv-ch-fs-prev">◄ Anterior</button>
           <button type="button" class="tv-ch-fs-btn" id="tv-ch-fs-next">Siguiente ►</button>
-          <button type="button" class="tv-ch-fs-btn" id="tv-ch-fs-alt">⇄ Modo: TV Directo</button>
+          <button type="button" class="tv-ch-fs-btn" id="tv-ch-fs-alt">⇄  TV Directo</button>
           <button type="button" class="tv-ch-fs-btn exit" id="tv-ch-fs-exit">✕ Salir</button>
         </div>
       </div>
@@ -6728,7 +6728,7 @@ document.addEventListener('DOMContentLoaded', function(){
     var altBtn = document.getElementById('tv-ch-btn-alt');
     var fsAltBtn = document.getElementById('tv-ch-fs-alt');
 
-    var labelAlt = (modoReproductor === 'alt') ? '\u21C4 Modo: Repr. Web' : '\u21C4 Modo: TV Directo';
+    var labelAlt = (modoReproductor === 'alt') ? '\u21C4 Repr. Web' : '\u21C4 TV Directo';
     if(altBtn) altBtn.textContent = labelAlt;
     if(fsAltBtn) fsAltBtn.textContent = labelAlt;
 
