@@ -13227,4 +13227,342 @@ body.kf-cat-open #kf-promo-menu {
 })();
 </script>
 </body>
+  <style id="kf-tv-sinopsis-style">
+#seccion-3 .tv-ch-epg-desc {
+  display: none !important;
+}
+#seccion-3 .kf-sinopsis-tag-wrap {
+  margin: 6px 0 4px;
+}
+#seccion-3 .kf-sinopsis-tag {
+  display: inline-block;
+  background: #bc13fe;
+  color: #fff;
+  font-size: 10px;
+  font-weight: bold;
+  padding: 2px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  cursor: pointer;
+  user-select: none;
+  line-height: 1.3;
+  box-shadow: 0 0 8px rgba(188, 19, 254, 0.45);
+}
+#seccion-3 .kf-sinopsis-tag:active {
+  transform: scale(0.96);
+}
+#tv-ch-btn-sinopsis {
+  background: rgba(188, 19, 254, 0.2) !important;
+  border-color: rgba(188, 19, 254, 0.72) !important;
+  color: #f3d5ff !important;
+}
+#tv-ch-btn-sinopsis:hover,
+#tv-ch-btn-sinopsis:focus {
+  background: rgba(188, 19, 254, 0.36) !important;
+  border-color: #d946ef !important;
+  color: #fff !important;
+}
+#kf-sinopsis-modal-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(0, 8, 20, 0.56);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+#kf-sinopsis-modal-bg.open {
+  display: flex;
+}
+#kf-sinopsis-modal {
+  width: min(460px, 92vw);
+  max-height: 76vh;
+  display: flex;
+  flex-direction: column;
+  background: rgba(7, 22, 44, 0.8);
+  border: 1.5px solid rgba(188, 19, 254, 0.7);
+  border-radius: 16px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65), 0 0 26px rgba(188, 19, 254, 0.28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  overflow: hidden;
+  color: #eaf4ff;
+}
+.kf-sin-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(188, 19, 254, 0.14);
+}
+.kf-sin-head-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.kf-sin-badge {
+  background: #bc13fe;
+  color: #fff;
+  font-size: 10px;
+  font-weight: bold;
+  padding: 2px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.4px;
+  flex-shrink: 0;
+}
+#kf-sin-canal {
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#kf-sin-prog {
+  padding: 10px 16px 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffd700;
+  line-height: 1.35;
+}
+#kf-sin-body {
+  padding: 10px 16px 14px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #dbeafe;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+#kf-sin-body.vacio {
+  color: #9eb7cf;
+  font-style: italic;
+}
+.kf-sin-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 16px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+#kf-sinopsis-close {
+  background: linear-gradient(135deg, #8e44ad, #bc13fe);
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+  padding: 8px 22px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+}
+#kf-sinopsis-close:hover,
+#kf-sinopsis-close:focus {
+  border-color: #fff;
+  box-shadow: 0 0 18px rgba(188, 19, 254, 0.9), 0 0 0 3px rgba(188, 19, 254, 0.6);
+  transform: scale(1.03);
+}
+</style>
+
+<script id="kf-tv-sinopsis-script">
+(function(){
+  if (window._kfTvSinopsisReady) return;
+  window._kfTvSinopsisReady = true;
+
+  var btnFull = document.getElementById("tv-ch-btn-full");
+  var detEl = document.getElementById("tv-ch-epg-detail");
+  if (!btnFull || !detEl) return;
+
+  var btnSin = document.getElementById("tv-ch-btn-sinopsis");
+  if (!btnSin) {
+    btnSin = document.createElement("button");
+    btnSin.type = "button";
+    btnSin.className = "tv-ch-pane-btn";
+    btnSin.id = "tv-ch-btn-sinopsis";
+    btnSin.setAttribute("aria-label", "Ver sinopsis del programa");
+    btnSin.textContent = "📄 Sinopsis";
+    btnFull.parentNode.insertBefore(btnSin, btnFull);
+  }
+
+  var bg = document.getElementById("kf-sinopsis-modal-bg");
+  if (!bg) {
+    bg = document.createElement("div");
+    bg.id = "kf-sinopsis-modal-bg";
+    bg.setAttribute("role", "dialog");
+    bg.setAttribute("aria-modal", "true");
+    bg.setAttribute("aria-labelledby", "kf-sin-canal");
+    bg.innerHTML =
+      "<div id=\"kf-sinopsis-modal\">" +
+        "<div class=\"kf-sin-head\">" +
+          "<div class=\"kf-sin-head-left\">" +
+            "<span class=\"kf-sin-badge\">SINOPSIS</span>" +
+            "<span id=\"kf-sin-canal\">Canal</span>" +
+          "</div>" +
+        "</div>" +
+        "<div id=\"kf-sin-prog\"></div>" +
+        "<div id=\"kf-sin-body\"></div>" +
+        "<div class=\"kf-sin-foot\">" +
+          "<button type=\"button\" id=\"kf-sinopsis-close\">Cerrar</button>" +
+        "</div>" +
+      "</div>";
+    document.body.appendChild(bg);
+  }
+
+  var elCanal = document.getElementById("kf-sin-canal");
+  var elProg = document.getElementById("kf-sin-prog");
+  var elBody = document.getElementById("kf-sin-body");
+  var btnClose = document.getElementById("kf-sinopsis-close");
+  var ultimoFoco = null;
+
+  var infoActual = { canal: "", programa: "", desc: "" };
+
+  function leerYSincronizar() {
+    var headStrong = detEl.querySelector(".tv-ch-epg-head strong");
+    var nowEl = detEl.querySelector(".tv-ch-epg-now");
+    var descEl = detEl.querySelector(".tv-ch-epg-desc");
+
+    if (!headStrong) {
+      infoActual = { canal: "", programa: "", desc: "" };
+      return;
+    }
+
+    infoActual.canal = headStrong.textContent.trim();
+    if (nowEl) {
+      var clon = nowEl.cloneNode(true);
+      var tag = clon.querySelector(".tv-ch-epg-tag");
+      if (tag) tag.remove();
+      infoActual.programa = clon.textContent.replace(/\s+/g, " ").trim();
+    } else {
+      infoActual.programa = "";
+    }
+    infoActual.desc = descEl ? descEl.textContent.trim() : "";
+
+    if (!detEl.querySelector(".kf-sinopsis-tag-wrap")) {
+      var wrap = document.createElement("div");
+      wrap.className = "kf-sinopsis-tag-wrap";
+      var pill = document.createElement("span");
+      pill.className = "kf-sinopsis-tag";
+      pill.textContent = "SINOPSIS";
+      pill.title = "Ver sinopsis del programa";
+      pill.addEventListener("click", function(ev) {
+        ev.stopPropagation();
+        abrirSinopsis();
+      });
+      wrap.appendChild(pill);
+
+      var progBar = detEl.querySelector(".tv-ch-progress-bg");
+      if (progBar && progBar.parentNode) {
+        progBar.parentNode.insertBefore(wrap, progBar.nextSibling);
+      } else if (headStrong.closest(".tv-ch-epg-head")) {
+        var headEl = headStrong.closest(".tv-ch-epg-head");
+        headEl.parentNode.insertBefore(wrap, headEl.nextSibling);
+      }
+    }
+  }
+
+  function abrirSinopsis() {
+    leerYSincronizar();
+    ultimoFoco = document.activeElement;
+
+    var nameFallbackEl = document.getElementById("tv-ch-now-name");
+    var canalTxt = infoActual.canal || (nameFallbackEl ? nameFallbackEl.textContent.trim() : "Canales TV");
+    if (!infoActual.canal && /selecciona un canal/i.test(canalTxt)) canalTxt = "Canales TV";
+
+    elCanal.textContent = canalTxt;
+    if (infoActual.programa) {
+      elProg.textContent = infoActual.programa;
+      elProg.style.display = "";
+    } else {
+      elProg.textContent = "";
+      elProg.style.display = "none";
+    }
+
+    if (infoActual.desc) {
+      elBody.textContent = infoActual.desc;
+      elBody.classList.remove("vacio");
+    } else {
+      elBody.textContent = infoActual.canal
+        ? "Este canal no tiene sinopsis disponible en este momento."
+        : "Selecciona un canal de la guía para ver su sinopsis.";
+      elBody.classList.add("vacio");
+    }
+    elBody.scrollTop = 0;
+
+    bg.classList.add("open");
+    setTimeout(function() {
+      try { btnClose.focus({ preventScroll: true }); } catch (e) { try { btnClose.focus(); } catch (err) {} }
+    }, 30);
+  }
+
+  function cerrarSinopsis() {
+    if (!bg.classList.contains("open")) return;
+    bg.classList.remove("open");
+    setTimeout(function() {
+      var target = (ultimoFoco && document.body.contains(ultimoFoco)) ? ultimoFoco : btnSin;
+      try { target.focus({ preventScroll: true }); } catch (e) { try { target.focus(); } catch (err) {} }
+    }, 20);
+  }
+
+  btnSin.addEventListener("click", function(ev) {
+    ev.stopPropagation();
+    abrirSinopsis();
+  });
+  btnClose.addEventListener("click", function(ev) {
+    ev.stopPropagation();
+    cerrarSinopsis();
+  });
+  bg.addEventListener("click", function(ev) {
+    if (ev.target === bg) cerrarSinopsis();
+  });
+
+  document.addEventListener("keydown", function(ev) {
+    if (!bg.classList.contains("open")) return;
+    var k = ev.key;
+    var code = ev.keyCode || ev.which || 0;
+
+    if (k === "Escape" || k === "Backspace" || k === "GoBack" || k === "BrowserBack" || code === 27 || code === 8 || code === 10009 || code === 461 || code === 4) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      cerrarSinopsis();
+      return;
+    }
+    if (k === "Enter" || k === " " || code === 13 || code === 23) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      cerrarSinopsis();
+      return;
+    }
+    if (k === "ArrowDown" || code === 40) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      elBody.scrollTop += 60;
+      return;
+    }
+    if (k === "ArrowUp" || code === 38) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      elBody.scrollTop -= 60;
+      return;
+    }
+    if (k === "ArrowLeft" || k === "ArrowRight" || code === 37 || code === 39) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      try { btnClose.focus({ preventScroll: true }); } catch (e) {}
+    }
+  }, true);
+
+  var obs = new MutationObserver(function() {
+    leerYSincronizar();
+  });
+  obs.observe(detEl, { childList: true, subtree: true });
+  leerYSincronizar();
+})();
+</script>
 </html>
