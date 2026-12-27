@@ -4706,7 +4706,9 @@ function showAppScreen(id){
   if(id === 'seccion-vip' && typeof window.kfCanalesVipOnOpen === 'function') window.kfCanalesVipOnOpen();
   if(id === 'seccion-1' && typeof window.kfCanales18OnOpen === 'function') window.kfCanales18OnOpen();
   if(id === 'seccion-2' && typeof window.kfKikeMusicOnOpen === 'function') window.kfKikeMusicOnOpen();
-
+  if(id === 'perfiles' && typeof window.kfRenderPanelPerfil === 'function'){
+    window.kfRenderPanelPerfil();
+  }
   if(id === 'favoritos-notificaciones'){
     const secFav = document.getElementById('hub-favoritos');
     const secNot = document.getElementById('hub-notificaciones');
@@ -4988,6 +4990,7 @@ function iniciarVigilanteKf(){
         }
         guardarSesionLocal(user.uid,rango);
         window.__kfUid=user.uid;
+        window.__kfExpira=expira;
         if(displayRango){displayRango.innerText=rango;displayRango.style.color=(rango==='VIP')?'#ffd700':'#9aa4b2';}
         if(window.actualizarBotonVip)window.actualizarBotonVip(rango);
         if(perfil)perfil.style.display='flex';
@@ -5580,8 +5583,20 @@ window.kfRenderPanelPerfil = function(){
     cont.appendChild(b);
     return b;
   }
+  function textoExpiraVip(exp){
+    if(!exp || exp <= 0) return 'Ilimitado';
+    var diff = exp - Date.now();
+    if(diff <= 0) return 'Vencida';
+    var d = Math.floor(diff / 86400000);
+    var h = Math.floor((diff % 86400000) / 3600000);
+    var m = Math.floor((diff % 3600000) / 60000);
+    if(d > 0) return 'Vence en ' + d + 'd ' + h + 'h';
+    if(h > 0) return 'Vence en ' + h + 'h ' + m + 'm';
+    return 'Vence en ' + Math.max(1, m) + 'm';
+  }
   if(esVipPanel){
-    opt('<span style="display:inline-flex;align-items:center;gap:8px;font-weight:800;"><img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiokbZ0UjhPycPQ0UCC0ybHQF2y_yXwPp_4yd6LFbW6SOVZmgTRO2Gsr21Unk4TT2O96HdGyLyJEpoJ8_TA-pOvSyeRwzKrp2p1aQNKxBQOvKNOTS2R4TJMIPi-6gua1nZzJJX_kLozAK0kSg9K2F2gBOu5iPqkQG2_Cgdvwlb4JnUxO553jd4pQju0QEE/w198-h200/certificado.png" style="width:26px;height:26px;object-fit:contain;" alt="">ERES VIP</span><span>\u2B50</span>','kf-opt-vip-activo',function(){});
+    var pillTiempo = '<small style="font-size:12px;font-weight:700;background:rgba(0,0,0,.16);padding:3px 9px;border-radius:999px;">' + textoExpiraVip(window.__kfExpira) + '</small>';
+    opt('<span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:800;"><img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiokbZ0UjhPycPQ0UCC0ybHQF2y_yXwPp_4yd6LFbW6SOVZmgTRO2Gsr21Unk4TT2O96HdGyLyJEpoJ8_TA-pOvSyeRwzKrp2p1aQNKxBQOvKNOTS2R4TJMIPi-6gua1nZzJJX_kLozAK0kSg9K2F2gBOu5iPqkQG2_Cgdvwlb4JnUxO553jd4pQju0QEE/w198-h200/certificado.png" style="width:26px;height:26px;object-fit:contain;" alt="">ERES VIP ' + pillTiempo + '</span><span>\u2B50</span>','kf-opt-vip-activo',function(){});
   } else {
     opt('<span style="font-weight:800;">COMPRAR VIP</span><i class="fa-solid fa-crown" style="color:#ffd700;"></i>','kf-opt-vip-comprar',function(){ window.open('https://t.me/+pAJrt81F70liZTcx','_blank'); });
   }
